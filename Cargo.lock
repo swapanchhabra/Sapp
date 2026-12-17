@@ -370,6 +370,7 @@ dependencies = [
  "sapp_diag",
  "sapp_eval",
  "sapp_syntax",
+ "sapp_vm",
 ]
 
 [[package]]
@@ -409,6 +410,7 @@ name = "sapp_vm"
 version = "0.0.0"
 dependencies = [
  "sapp_diag",
+ "sapp_eval",
  "sapp_syntax",
 ]
 

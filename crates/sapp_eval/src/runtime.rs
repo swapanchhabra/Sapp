@@ -94,7 +94,7 @@ impl Runtime {
                 };
                 exceptions.insert(
                     e,
-                    Rc::new(Class {
+                    crate::gc::class(Class {
                         name: e.canonical().to_owned(),
                         base,
                         attrs: RefCell::new(HashMap::new()),
@@ -164,7 +164,7 @@ pub fn raise_builtin(
     message: String,
 ) -> Box<Exception> {
     let value = match engine.rt().exception_class(class) {
-        Some(c) => Value::Instance(Rc::new(Instance {
+        Some(c) => Value::Instance(crate::gc::instance(Instance {
             class: c,
             attrs: RefCell::new(HashMap::new()),
             exc_args: RefCell::new(vec![Value::str(message)]),
@@ -657,7 +657,7 @@ pub fn binary(engine: &mut dyn Engine, op: BinOp, a: &Value, b: &Value) -> RResu
                     }
                 }
             }
-            Ok(Value::Set(Rc::new(RefCell::new(out))))
+            Ok(Value::Set(crate::gc::dict(out)))
         }
         _ => Err(op_error(e, op.as_str(), a, b)),
     }
@@ -1292,7 +1292,9 @@ pub fn get_attr(engine: &mut dyn Engine, obj: &Value, name: &str) -> RResult<Val
                 return Ok(v.clone());
             }
             match inst.class.lookup(name) {
-                Some(Value::Function(f)) => Ok(Value::BoundMethod(Rc::new((obj.clone(), f)))),
+                Some(Value::Function(f)) => {
+                    Ok(Value::BoundMethod(crate::gc::bound(obj.clone(), f)))
+                }
                 Some(v) => Ok(v),
                 None => missing(engine),
             }
@@ -1305,7 +1307,9 @@ pub fn get_attr(engine: &mut dyn Engine, obj: &Value, name: &str) -> RResult<Val
             let (class, this) = (&s.0, &s.1);
             let found = class.base.as_ref().and_then(|b| b.lookup(name));
             match found {
-                Some(Value::Function(f)) => Ok(Value::BoundMethod(Rc::new((this.clone(), f)))),
+                Some(Value::Function(f)) => {
+                    Ok(Value::BoundMethod(crate::gc::bound(this.clone(), f)))
+                }
                 Some(v) => Ok(v),
                 None => missing(engine),
             }
@@ -1439,7 +1443,7 @@ pub fn instantiate(
     kwargs: Vec<(String, Value)>,
 ) -> RResult<Value> {
     let is_exc = class.is_exception();
-    let inst = Rc::new(Instance {
+    let inst = crate::gc::instance(Instance {
         class: class.clone(),
         attrs: RefCell::new(HashMap::new()),
         exc_args: RefCell::new(if is_exc { args.clone() } else { Vec::new() }),

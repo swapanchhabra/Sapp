@@ -275,3 +275,30 @@ Newest last. Each entry: context, decision, alternatives.
   `"a"`/`"ਜ"` (🔎 REVIEW); files are used with ਪੜ੍ਹੋ / ਲਿਖੋ / ਬੰਦ_ਕਰੋ because
   `ਨਾਲ` stays E0110 until its enter/exit method names are in `keywords.toml`.
 - **Alternatives.** Package `__init__` files (not in v0.1).
+
+## D022 — The VM and the garbage collector
+
+- **Context.** Roadmap phase 3 asks for a bytecode compiler, a VM and a
+  mark-and-sweep GC, with both engines passing the same conformance suite.
+- **Decision.**
+  - **Compiler.** A symbol-table pass resolves every name to a local slot,
+    a cell (captured by an inner function), a free variable, a global or a
+    class-namespace name, following the same LEGB rules as the tree-walker.
+    `ਅਖੀਰ` bodies are inlined on the normal path and on every `ਮੋੜੋ`/`ਰੁਕੋ`/
+    `ਅੱਗੇ` that leaves them, and compiled once more for the exception path.
+    Default argument expressions compile to small hidden functions run at
+    each call in the defining scope (SPEC §5.7).
+  - **Tracebacks.** Class bodies and default thunks run in hidden frames
+    whose current line is reported in the parent frame, and loop headers are
+    attributed to the loop statement, so both engines report identical lines.
+  - **GC.** Values stay reference counted; a trial-deletion cycle collector
+    (CPython's algorithm) runs every N allocations (adaptive, ≥ 10 000) at
+    calls and loop back-edges. Lists, dicts, sets, variable tables,
+    instances, classes, functions, scopes, cells, bound methods and modules
+    are tracked. It only ever counts real strong references, so a mistake
+    can leak but never free live data. The conformance suite also runs with
+    a collection every 50 allocations.
+  - **Default engine.** `sapp run` uses the VM; `sapp run --eval` uses the
+    reference interpreter.
+- **Alternatives.** A tracing GC with its own heap and handles (needs
+  `unsafe` or a large rewrite of the value model); no cycle collection.

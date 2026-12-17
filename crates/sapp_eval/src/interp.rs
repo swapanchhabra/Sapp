@@ -40,9 +40,13 @@ pub struct Env {
 }
 
 impl Scope for Env {
-    fn trace(&self, visit: &mut dyn FnMut(&Value)) {
-        for v in self.vars.borrow().values() {
-            visit(v);
+    fn trace(&self, _values: &mut dyn FnMut(&Value), refs: &mut dyn FnMut(usize), _ok: &mut bool) {
+        // The variables live in the `vars` table, which the collector visits
+        // as an object of its own.
+        refs(Rc::as_ptr(&self.vars) as *const () as usize);
+        refs(Rc::as_ptr(&self.globals) as *const () as usize);
+        if let Some(p) = &self.parent {
+            refs(Rc::as_ptr(p) as *const () as usize);
         }
     }
     fn clear(&self) {
@@ -103,8 +107,8 @@ impl Interp {
 
     /// A fresh module scope.
     pub fn module_env() -> Rc<Env> {
-        let vars: Vars = Rc::new(RefCell::new(HashMap::new()));
-        Rc::new(Env {
+        let vars: Vars = crate::gc::vars(HashMap::new());
+        crate::gc::scope(Env {
             vars: vars.clone(),
             kind: EnvKind::Module,
             parent: None,
@@ -263,10 +267,14 @@ impl Interp {
         Ok(Flow::Normal)
     }
 
-    fn exec(&mut self, s: &Stmt, env: &Rc<Env>) -> Exec {
+    fn set_offset(&self, offset: usize) {
         if let Some(f) = self.frames.last() {
-            f.offset.set(s.span.start);
+            f.offset.set(offset);
         }
+    }
+
+    fn exec(&mut self, s: &Stmt, env: &Rc<Env>) -> Exec {
+        self.set_offset(s.span.start);
         match &s.kind {
             StmtKind::Expr(e) => {
                 self.eval(e, env)?;
@@ -382,7 +390,11 @@ impl Interp {
                 }
             }
             StmtKind::While { test, body } => {
-                while self.eval(test, env)?.truthy() {
+                while {
+                    crate::gc::maybe_collect();
+                    self.set_offset(s.span.start);
+                    self.eval(test, env)?.truthy()
+                } {
                     match self.exec_block(body, env)? {
                         Flow::Break => break,
                         Flow::Return(v) => return Ok(Flow::Return(v)),
@@ -394,6 +406,8 @@ impl Interp {
                 let it = self.eval(iter, env)?;
                 let mut it = iterate(self, &it)?;
                 while let Some(v) = it.next_value() {
+                    crate::gc::maybe_collect();
+                    self.set_offset(s.span.start);
                     self.assign(target, v, env)?;
                     match self.exec_block(body, env)? {
                         Flow::Break => break,
@@ -438,15 +452,15 @@ impl Interp {
                         other => return fail(self, Code::R0223, &[("type", type_name(&other))]),
                     },
                 };
-                let class_env = Rc::new(Env {
-                    vars: Rc::new(RefCell::new(HashMap::new())),
+                let class_env = crate::gc::scope(Env {
+                    vars: crate::gc::vars(HashMap::new()),
                     kind: EnvKind::Class,
                     parent: Some(env.clone()),
                     globals: env.globals.clone(),
                 });
                 self.exec_block(body, &class_env)?;
                 let attrs = std::mem::take(&mut *class_env.vars.borrow_mut());
-                let class = Rc::new(Class {
+                let class = crate::gc::class(Class {
                     name: name.name.clone(),
                     base,
                     attrs: RefCell::new(attrs),
@@ -475,9 +489,9 @@ impl Interp {
                 .unwrap_or_default();
             let mut globals = HashMap::new();
             globals.insert(child_name, value);
-            value = Value::Module(Rc::new(ModuleObj {
+            value = Value::Module(crate::gc::module(ModuleObj {
                 name: name.clone(),
-                globals: Rc::new(RefCell::new(globals)),
+                globals: crate::gc::vars(globals),
             }));
         }
         value
@@ -570,7 +584,7 @@ impl Interp {
             .unwrap_or_else(|| self.file.clone());
         let code: Rc<dyn Any> = Rc::new(Code_ { body, info });
         let scope: Rc<dyn Scope> = scope;
-        Value::Function(Rc::new(Function {
+        Value::Function(crate::gc::function(Function {
             name,
             params: params.iter().map(|p| p.name.name.clone()).collect(),
             has_default: params.iter().map(|p| p.default.is_some()).collect(),
@@ -714,7 +728,7 @@ impl Interp {
                         return fail(self, Code::R0211, &[("type", type_name(&v))]);
                     }
                 }
-                Ok(Value::Set(Rc::new(RefCell::new(d))))
+                Ok(Value::Set(crate::gc::dict(d)))
             }
             ExprKind::Dict(pairs) => {
                 let mut d = Dict::new();
@@ -725,7 +739,7 @@ impl Interp {
                         return fail(self, Code::R0211, &[("type", type_name(&k))]);
                     }
                 }
-                Ok(Value::Dict(Rc::new(RefCell::new(d))))
+                Ok(Value::Dict(crate::gc::dict(d)))
             }
             ExprKind::Attribute { value, attr } => {
                 let o = self.eval(value, env)?;
@@ -813,10 +827,7 @@ impl Interp {
             .last()
             .map(|f| f.file.clone())
             .unwrap_or_else(|| self.file.clone());
-        std::path::Path::new(file.name())
-            .parent()
-            .map(|p| p.to_path_buf())
-            .unwrap_or_default()
+        file.dir()
     }
 
     fn load_module_file(&mut self, path: &std::path::Path, name: &str) -> RResult<Value> {
@@ -826,9 +837,12 @@ impl Interp {
         }
         let bytes = std::fs::read(path)
             .map_err(|_| error(self, Code::R0234, &[("name", name.to_owned())]))?;
-        let display = path.to_string_lossy().into_owned();
+        let display = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let src = match SourceFile::from_bytes(display, &bytes) {
-            Ok(s) => Rc::new(s),
+            Ok(s) => Rc::new(s.with_origin(path)),
             Err(e) => {
                 let msg = e.diagnostic.short(&e.file);
                 return Err(raise_builtin(
@@ -850,7 +864,7 @@ impl Interp {
             }
         };
         let env = Interp::module_env();
-        let value = Value::Module(Rc::new(ModuleObj {
+        let value = Value::Module(crate::gc::module(ModuleObj {
             name: name.to_owned(),
             globals: env.globals.clone(),
         }));
@@ -880,11 +894,12 @@ impl Interp {
         if self.frames.len() >= MAX_CALL_DEPTH {
             return fail(self, Code::R0208, &[]);
         }
+        crate::gc::maybe_collect();
         let first_arg = args.first().cloned();
         let slots = bind_args(self, f, args, kwargs)?;
         let parent_env = self.closure_env(f);
-        let env = Rc::new(Env {
-            vars: Rc::new(RefCell::new(HashMap::new())),
+        let env = crate::gc::scope(Env {
+            vars: crate::gc::vars(HashMap::new()),
             kind: EnvKind::Function(code.info.clone()),
             parent: parent_env.clone(),
             globals: f.globals.clone(),
@@ -920,7 +935,10 @@ impl Interp {
             let v = match slot {
                 Some(v) => v,
                 None => match &p.default {
-                    Some(d) => self.eval(d, &defaults_env)?,
+                    Some(d) => {
+                        self.set_offset(d.span.start);
+                        self.eval(d, &defaults_env)?
+                    }
                     None => Value::None,
                 },
             };

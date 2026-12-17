@@ -5,6 +5,7 @@
 
 pub mod builtins;
 pub mod docs;
+pub mod gc;
 pub mod int;
 pub mod interp;
 pub mod methods;

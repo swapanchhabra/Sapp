@@ -280,6 +280,7 @@ pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗ
 ਵਰਤੋਂ:
   sapp run <ਫ਼ਾਈਲ.sapp>      ਪ੍ਰੋਗਰਾਮ ਚਲਾਓ
   sapp <ਫ਼ਾਈਲ.sapp>          ਪ੍ਰੋਗਰਾਮ ਚਲਾਓ
+  sapp run --eval <ਫ਼ਾਈਲ>    ਰੁੱਖ-ਵਿਆਖਿਆਕਾਰ ਨਾਲ ਚਲਾਓ (ਹਵਾਲਾ ਇੰਜਣ)
   sapp tokens <ਫ਼ਾਈਲ.sapp>   ਸ਼ਬਦ-ਟੁਕੜੇ (tokens) ਵਿਖਾਓ
   sapp ast <ਫ਼ਾਈਲ.sapp>      ਵਾਕ-ਰੁੱਖ (syntax tree) ਵਿਖਾਓ
   sapp repl                 ਗੱਲਬਾਤੀ ਢੰਗ

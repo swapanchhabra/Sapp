@@ -20,9 +20,11 @@ pub fn dispatch(args: &[String]) -> u8 {
             print!("{USAGE}");
             OK
         }
-        (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file),
+        (Some("run" | "ਚਲਾਓ"), Some("--vm"), Some(file)) => run(file, Engine::Vm),
+        (Some("run" | "ਚਲਾਓ"), Some("--eval"), Some(file)) => run(file, Engine::Eval),
+        (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file, Engine::default()),
         (Some("repl"), None, _) => repl(),
-        (Some(file), None, _) if file.ends_with(".sapp") => run(file),
+        (Some(file), None, _) if file.ends_with(".sapp") => run(file, Engine::default()),
         (Some("tokens"), Some(file), None) => tokens(file),
         (Some("ast"), Some(file), None) => ast(file),
         (Some(cmd), ..) => {
@@ -93,7 +95,17 @@ fn ast(path: &str) -> u8 {
     }
 }
 
-fn run(path: &str) -> u8 {
+/// Which engine `sapp run` uses.
+#[derive(Clone, Copy, Default)]
+enum Engine {
+    /// The tree-walking reference interpreter.
+    Eval,
+    /// The bytecode VM (default).
+    #[default]
+    Vm,
+}
+
+fn run(path: &str, engine: Engine) -> u8 {
     let src = match load(path) {
         Ok(s) => std::rc::Rc::new(s),
         Err(code) => return code,
@@ -107,7 +119,11 @@ fn run(path: &str) -> u8 {
     };
     let out = Box::new(std::io::BufWriter::new(std::io::stdout()));
     let input = Box::new(std::io::BufReader::new(std::io::stdin()));
-    match sapp_eval::run(src, &module, out, input) {
+    let result = match engine {
+        Engine::Eval => sapp_eval::run(src, &module, out, input),
+        Engine::Vm => sapp_vm::run(src, &module, out, input),
+    };
+    match result {
         Ok(()) => OK,
         Err(trace) => {
             eprint!("{trace}");

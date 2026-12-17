@@ -118,8 +118,11 @@ impl Range {
 
 /// Engine-specific data kept alive by a function (its closure scope).
 pub trait Scope: Any {
-    /// Calls `visit` on every value the scope holds (for the cycle collector).
-    fn trace(&self, visit: &mut dyn FnMut(&Value));
+    /// For the cycle collector: calls `values` on every value the scope holds
+    /// and `refs` with the address of every other shared object it holds a
+    /// strong reference to (variable tables, parent scopes, cells), once per
+    /// reference. Sets `ok` to false if the scope is busy.
+    fn trace(&self, values: &mut dyn FnMut(&Value), refs: &mut dyn FnMut(usize), ok: &mut bool);
     /// Drops every value the scope holds (to break a garbage cycle).
     fn clear(&self);
     /// For downcasting.
@@ -237,7 +240,7 @@ impl Value {
 
     /// A new list.
     pub fn list(items: Vec<Value>) -> Value {
-        Value::List(Rc::new(RefCell::new(items)))
+        Value::List(crate::gc::list(items))
     }
 
     /// A new tuple.

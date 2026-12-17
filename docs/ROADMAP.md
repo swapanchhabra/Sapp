@@ -14,8 +14,8 @@ Each EP ends with build, tests, clippy and fmt passing, and a commit.
 | 5 | 1 | AST (task 6), parser (task 7), semantic pre-checks (task 8), CLI `tokens`/`ast` (task 9), fuzzing + property tests (task 10) | **Roadmap phase 1 complete**: SPEC §3–4 parse, every E0xxx tested, fuzzers 10 min clean | ✅ done |
 | 6 | 2 | Interpreter core: values, ਪੂਰਨ (bigint), ਦਸ਼ਮਲਵ, ਲਿਖਤ (grapheme semantics), containers, operators, control flow, scopes, functions/closures, `sapp run` | `.out` tests for §5.1–5.7, §5.10 | ✅ done |
 | 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | ✅ done |
-| 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | ⏳ next |
-| 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | |
+| 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | ✅ done |
+| 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | ⏳ next |
 | 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | |
 
 EPs 9 and 10 are large and will likely be split again when we get there.

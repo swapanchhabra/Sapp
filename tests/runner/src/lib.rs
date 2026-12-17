@@ -36,13 +36,12 @@ pub fn discover(dir: &Path) -> Vec<PathBuf> {
         };
         for e in entries.flatten() {
             let p = e.path();
-            if p.is_dir() {
+            let helper = p
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with('_'));
+            if p.is_dir() && !helper {
                 stack.push(p);
-            } else if p.extension().is_some_and(|x| x == "sapp")
-                && !p
-                    .file_name()
-                    .is_some_and(|n| n.to_string_lossy().starts_with('_'))
-            {
+            } else if p.extension().is_some_and(|x| x == "sapp") && !helper {
                 found.push(p);
             }
         }
@@ -66,7 +65,9 @@ fn load(path: &Path) -> Result<SourceFile, String> {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let bytes = std::fs::read(path).map_err(|e| format!("cannot read: {e}"))?;
-    SourceFile::from_bytes(name, &bytes).map_err(|e| short(&e.file, &e.diagnostic))
+    SourceFile::from_bytes(name, &bytes)
+        .map(|s| s.with_origin(path))
+        .map_err(|e| short(&e.file, &e.diagnostic))
 }
 
 fn short(src: &SourceFile, d: &Diagnostic) -> String {
@@ -123,6 +124,8 @@ impl Captured {
 pub enum EngineKind {
     /// Tree-walking interpreter.
     Eval,
+    /// Bytecode VM.
+    Vm,
 }
 
 /// Runs a program: (stdout, compile error or traceback).
@@ -144,12 +147,18 @@ pub fn run(path: &Path, engine: EngineKind) -> (String, String) {
             Box::new(out.clone()),
             Box::new(std::io::Cursor::new(input)),
         ),
+        EngineKind::Vm => sapp_vm::run(
+            src,
+            &module,
+            Box::new(out.clone()),
+            Box::new(std::io::Cursor::new(input)),
+        ),
     };
     (out.text(), result.err().unwrap_or_default())
 }
 
 /// All engines.
-pub const ENGINES: &[EngineKind] = &[EngineKind::Eval];
+pub const ENGINES: &[EngineKind] = &[EngineKind::Eval, EngineKind::Vm];
 
 /// The furthest stage available, for `.err` files.
 pub fn diagnostics(path: &Path) -> String {

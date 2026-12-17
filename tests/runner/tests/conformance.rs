@@ -55,3 +55,24 @@ fn examples_run_without_errors() {
         .expect("join");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// The whole suite again, collecting garbage every 50 allocations: the
+/// collector must never free anything a program can still reach.
+#[test]
+fn conformance_suite_under_gc_stress() {
+    let files = sapp_conformance::discover(&sapp_conformance::suite_dir());
+    let problems: Vec<String> = std::thread::Builder::new()
+        .stack_size(sapp_conformance::STACK_SIZE)
+        .spawn(move || {
+            sapp_eval::gc::set_fixed_threshold(Some(50));
+            files
+                .iter()
+                .filter(|f| !f.to_string_lossy().contains("recursion"))
+                .flat_map(|f| sapp_conformance::check(f))
+                .collect::<Vec<_>>()
+        })
+        .expect("spawn")
+        .join()
+        .expect("join");
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}

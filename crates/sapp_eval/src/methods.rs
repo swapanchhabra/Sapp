@@ -6,8 +6,6 @@ use crate::text::Text;
 use crate::value::*;
 use sapp_diag::Code;
 use sapp_syntax::keywords::Method;
-use std::cell::RefCell;
-use std::rc::Rc;
 
 fn arity(engine: &dyn Engine, m: Method, args: &[Value], min: usize, max: usize) -> RResult<()> {
     if args.len() < min || args.len() > max {
@@ -216,7 +214,7 @@ pub fn call_method(
         }
         (Value::Dict(d), DictCopy) => {
             arity(engine, m, &args, 0, 0)?;
-            Ok(Value::Dict(Rc::new(RefCell::new(d.borrow().clone()))))
+            Ok(Value::Dict(crate::gc::dict(d.borrow().clone())))
         }
         // ---------------------------------------------------------- set
         (Value::Set(d), SetAdd) => {
@@ -253,7 +251,7 @@ pub fn call_method(
         }
         (Value::Set(d), SetCopy) => {
             arity(engine, m, &args, 0, 0)?;
-            Ok(Value::Set(Rc::new(RefCell::new(d.borrow().clone()))))
+            Ok(Value::Set(crate::gc::dict(d.borrow().clone())))
         }
         // ---------------------------------------------------------- text
         (Value::Str(s), StrUpper) => {

@@ -26,6 +26,8 @@ pub struct SourceFile {
     changes: Vec<Change>,
     /// Byte offset of each line start in `original`.
     line_starts: Vec<usize>,
+    /// Where the file is on disk, when its display name is not a path.
+    origin: Option<std::path::PathBuf>,
 }
 
 /// The file was not valid UTF-8 (E0007). `file` holds a lossy copy so the
@@ -72,7 +74,23 @@ impl SourceFile {
             text,
             changes,
             line_starts,
+            origin: None,
         }
+    }
+
+    /// Records where the file is on disk (used to find modules it imports).
+    pub fn with_origin(mut self, path: impl Into<std::path::PathBuf>) -> SourceFile {
+        self.origin = Some(path.into());
+        self
+    }
+
+    /// The folder modules imported by this file are searched in first.
+    pub fn dir(&self) -> std::path::PathBuf {
+        let p = match &self.origin {
+            Some(o) => o.clone(),
+            None => std::path::PathBuf::from(&self.name),
+        };
+        p.parent().map(|d| d.to_path_buf()).unwrap_or_default()
     }
 
     /// The NFC-normalized text.

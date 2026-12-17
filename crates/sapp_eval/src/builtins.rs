@@ -5,7 +5,6 @@ use crate::runtime::*;
 use crate::value::*;
 use sapp_diag::Code;
 use sapp_syntax::keywords::{Builtin, BuiltinType, Parameter};
-use std::cell::RefCell;
 use std::io::{BufRead, Write};
 use std::rc::Rc;
 
@@ -531,7 +530,7 @@ pub fn call_type(
                     }
                 }
             }
-            Ok(Value::Set(Rc::new(RefCell::new(d))))
+            Ok(Value::Set(crate::gc::dict(d)))
         }
         BuiltinType::Dict => {
             let mut d = Dict::new();
@@ -550,7 +549,7 @@ pub fn call_type(
                     }
                 }
             }
-            Ok(Value::Dict(Rc::new(RefCell::new(d))))
+            Ok(Value::Dict(crate::gc::dict(d)))
         }
     }
 }

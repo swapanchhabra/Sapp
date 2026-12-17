@@ -19,9 +19,9 @@ pub fn module(m: StdModule) -> Rc<ModuleObj> {
             globals.insert(member.canonical().to_owned(), member_value(member));
         }
     }
-    Rc::new(ModuleObj {
+    crate::gc::module(ModuleObj {
         name: m.canonical().to_owned(),
-        globals: Rc::new(RefCell::new(globals)),
+        globals: crate::gc::vars(globals),
     })
 }
 
