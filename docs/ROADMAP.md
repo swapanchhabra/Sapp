@@ -12,9 +12,9 @@ Each EP ends with build, tests, clippy and fmt passing, and a commit.
 | 3 | 1 | Source map + normalizer (task 3) and diagnostics crate (task 4): UTF-8/E0007, BOM, NFC, offset→line/grapheme column, full §7.3 catalogue, §7.1 renderer, generated `docs/errors.md` | renderer snapshot tests; errors.md in sync | ✅ done |
 | 4 | 1 | Lexer (task 5) + conformance runner (`tests/runner`) with `.tokens` / `.err` | every lexical rule and E00xx has a conformance test | ✅ done |
 | 5 | 1 | AST (task 6), parser (task 7), semantic pre-checks (task 8), CLI `tokens`/`ast` (task 9), fuzzing + property tests (task 10) | **Roadmap phase 1 complete**: SPEC §3–4 parse, every E0xxx tested, fuzzers 10 min clean | ✅ done |
-| 6 | 2 | Interpreter core: values, ਪੂਰਨ (bigint), ਦਸ਼ਮਲਵ, ਲਿਖਤ (grapheme semantics), containers, operators, control flow, scopes, functions/closures, `sapp run` | `.out` tests for §5.1–5.7, §5.10 | ⏳ next |
-| 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | |
-| 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | |
+| 6 | 2 | Interpreter core: values, ਪੂਰਨ (bigint), ਦਸ਼ਮਲਵ, ਲਿਖਤ (grapheme semantics), containers, operators, control flow, scopes, functions/closures, `sapp run` | `.out` tests for §5.1–5.7, §5.10 | ✅ done |
+| 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | ✅ done |
+| 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | ⏳ next |
 | 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | |
 | 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | |
 
@@ -24,4 +24,7 @@ at the start of the EP that first depends on them.
 
 ## Open questions for the maintainer
 
-None right now. Resolved: nukta folding for built-in names — yes (D007).
+- Method, parameter and standard-library names (D019, `docs/builtins.md`, all 🔎).
+- Gurmukhi conjuncts count as 2+ graphemes under UAX #29 (D020).
+- `ਨਾਲ` (with) needs enter/exit special-method names in `keywords.toml` (D021).
+- Resolved: nukta folding for built-in names — yes (D007).

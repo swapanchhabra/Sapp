@@ -20,6 +20,9 @@ pub fn dispatch(args: &[String]) -> u8 {
             print!("{USAGE}");
             OK
         }
+        (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file),
+        (Some("repl"), None, _) => repl(),
+        (Some(file), None, _) if file.ends_with(".sapp") => run(file),
         (Some("tokens"), Some(file), None) => tokens(file),
         (Some("ast"), Some(file), None) => ast(file),
         (Some(cmd), ..) => {
@@ -90,5 +93,64 @@ fn ast(path: &str) -> u8 {
     }
 }
 
-#[allow(dead_code)]
-const _: u8 = RUNTIME_ERROR;
+fn run(path: &str) -> u8 {
+    let src = match load(path) {
+        Ok(s) => std::rc::Rc::new(s),
+        Err(code) => return code,
+    };
+    let module = match sapp_syntax::compile(&src) {
+        Ok(m) => m,
+        Err(d) => {
+            eprint!("{}", d.render(&*src));
+            return COMPILE_ERROR;
+        }
+    };
+    let out = Box::new(std::io::BufWriter::new(std::io::stdout()));
+    let input = Box::new(std::io::BufReader::new(std::io::stdin()));
+    match sapp_eval::run(src, &module, out, input) {
+        Ok(()) => OK,
+        Err(trace) => {
+            eprint!("{trace}");
+            RUNTIME_ERROR
+        }
+    }
+}
+
+/// Interactive mode: a line ending in `:` starts a block that ends at an
+/// empty line.
+fn repl() -> u8 {
+    use std::io::BufRead;
+    let out = Box::new(std::io::stdout());
+    let input = Box::new(std::io::BufReader::new(std::io::stdin()));
+    let mut session = sapp_eval::Repl::new(out, input);
+    let stdin = std::io::stdin();
+    let mut lines = stdin.lock().lines();
+    let mut chunk = String::new();
+    loop {
+        print!(
+            "{}",
+            if chunk.is_empty() {
+                "ਸੱਪ> "
+            } else {
+                "...  "
+            }
+        );
+        let _ = std::io::stdout().flush();
+        let Some(Ok(line)) = lines.next() else {
+            println!();
+            return OK;
+        };
+        let in_block = !chunk.is_empty();
+        chunk.push_str(&line);
+        chunk.push('\n');
+        if (in_block && !line.trim().is_empty()) || (!in_block && line.trim_end().ends_with(':')) {
+            continue;
+        }
+        match session.feed(&chunk) {
+            Ok(Some(v)) => println!("{v}"),
+            Ok(None) => {}
+            Err(e) => eprint!("{e}"),
+        }
+        chunk.clear();
+    }
+}

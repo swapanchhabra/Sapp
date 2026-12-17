@@ -164,6 +164,12 @@ impl SourceFile {
         line.strip_suffix('\r').unwrap_or(line)
     }
 
+    /// 1-based line number of a normalized offset (cheap: no column).
+    pub fn line_of(&self, offset: usize) -> usize {
+        let orig = self.to_original(offset);
+        self.line_starts.partition_point(|&s| s <= orig).max(1)
+    }
+
     /// Number of lines.
     pub fn line_count(&self) -> usize {
         self.line_starts.len()

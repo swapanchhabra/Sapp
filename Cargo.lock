@@ -368,6 +368,7 @@ name = "sapp_conformance"
 version = "0.0.0"
 dependencies = [
  "sapp_diag",
+ "sapp_eval",
  "sapp_syntax",
 ]
 

@@ -103,7 +103,7 @@ Before saying a task is done: build, all tests, clippy and fmt must pass.
 | Phase | Deliverable | Done when |
 |---|---|---|
 | **1** ✅ | Normalizer, lexer, parser, AST, diagnostics, `sapp tokens` / `sapp ast` | every construct in SPEC §3–4 parses; every E0xxx has a test; fuzzers run 10 min without a panic |
-| 2 | Tree-walking interpreter (`sapp run`, REPL) | SPEC §5–6 conformance passes; examples run |
+| 2 ✅ | Tree-walking interpreter (`sapp run`, REPL) | SPEC §5–6 conformance passes; examples run |
 | 3 | Bytecode compiler + VM + mark-and-sweep GC | full conformance passes on both engines; benchmarks recorded |
 | 4 | Modules, standard library (`ਗਣਿਤ`, files, time), `ਨਾਲ` | |
 | 5 | Formatter, language server, VS Code extension | |

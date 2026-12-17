@@ -116,3 +116,12 @@ impl std::fmt::Display for Keyword {
         f.write_str(self.canonical())
     }
 }
+
+/// Which built-in type (or file object) a [`Method`] belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MethodOwner {
+    /// A built-in type such as ਸੂਚੀ.
+    Type(BuiltinType),
+    /// A file object returned by `ਖੋਲ੍ਹੋ`.
+    File,
+}

@@ -30,3 +30,28 @@ fn conformance_suite() {
         );
     }
 }
+
+#[test]
+fn examples_run_without_errors() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let files = sapp_conformance::discover(&dir);
+    assert!(!files.is_empty(), "no examples found");
+    let failures: Vec<String> = std::thread::Builder::new()
+        .stack_size(sapp_conformance::STACK_SIZE)
+        .spawn(move || {
+            let mut failures = Vec::new();
+            for f in &files {
+                for &engine in sapp_conformance::ENGINES {
+                    let (_, err) = sapp_conformance::run(f, engine);
+                    if !err.is_empty() {
+                        failures.push(format!("{} ({engine:?}):\n{err}", f.display()));
+                    }
+                }
+            }
+            failures
+        })
+        .expect("spawn")
+        .join()
+        .expect("join");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

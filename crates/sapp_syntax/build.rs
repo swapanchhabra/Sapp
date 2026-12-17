@@ -33,6 +33,51 @@ struct File {
     type_: Vec<NameEntry>,
     exception: Vec<ExceptionEntry>,
     special_method: Vec<NameEntry>,
+    #[serde(default)]
+    parameter: Vec<ParameterEntry>,
+    #[serde(default)]
+    method: Vec<MethodEntry>,
+    #[serde(default)]
+    module: Vec<NameEntry>,
+    #[serde(default)]
+    module_member: Vec<MemberEntry>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ParameterEntry {
+    id: String,
+    builtin: String,
+    canonical: String,
+    #[allow(dead_code)]
+    roman: String,
+    #[serde(default)]
+    review: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MethodEntry {
+    #[serde(rename = "type")]
+    type_: String,
+    id: String,
+    canonical: String,
+    #[allow(dead_code)]
+    roman: String,
+    #[serde(default)]
+    review: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MemberEntry {
+    module: String,
+    id: String,
+    canonical: String,
+    #[allow(dead_code)]
+    roman: String,
+    #[serde(default)]
+    review: bool,
 }
 
 #[derive(Deserialize)]
@@ -427,7 +472,8 @@ fn generate(file: &File, errors: &mut Errors) -> String {
         }
     }
 
-    emit(
+    let extra = emit_extra(file, folding, &builtins, &types, errors);
+    let mut code = emit(
         &file.meta,
         folding,
         &keywords,
@@ -436,7 +482,9 @@ fn generate(file: &File, errors: &mut Errors) -> String {
         &types,
         &exceptions,
         &special,
-    )
+    );
+    code.push_str(&extra);
+    code
 }
 
 fn names(entries: &[NameEntry], what: &str, errors: &mut Errors) -> Vec<Name> {
@@ -810,4 +858,244 @@ fn name_enum(w: &mut String, enum_name: &str, doc: &str, names: &[Name], folding
     }
     let _ = writeln!(w, "            _ => None,\n        }}\n    }}");
     let _ = writeln!(w, "}}\n");
+}
+
+/// Built-in parameters, methods of built-in types, standard-library modules
+/// and their members. Names are folded like other built-in names (D007).
+fn emit_extra(
+    file: &File,
+    folding: bool,
+    builtins: &[Name],
+    types: &[Name],
+    errors: &mut Errors,
+) -> String {
+    let mut w = String::new();
+    let fold_key = |s: &str| fold(&nfc(s), folding);
+
+    // ---- parameters
+    let mut seen = BTreeSet::new();
+    let mut params = Vec::new();
+    for p in &file.parameter {
+        check_id(&p.id, "parameter", errors);
+        let Some(b) = builtins.iter().find(|b| b.id == p.builtin) else {
+            errors.push(format!(
+                "parameter {:?}: unknown builtin {:?}",
+                p.id, p.builtin
+            ));
+            continue;
+        };
+        if !seen.insert((p.builtin.clone(), p.id.clone())) {
+            errors.push(format!("duplicate parameter {:?} of {:?}", p.id, p.builtin));
+        }
+        if !is_identifier_word(&nfc(&p.canonical)) {
+            errors.push(format!("parameter {:?}: not an identifier", p.id));
+        }
+        params.push((
+            format!("{}{}", b.variant, variant_name(&p.id)),
+            b.variant.clone(),
+            nfc(&p.canonical),
+            p.review,
+        ));
+    }
+    let _ = writeln!(w, "/// A keyword-argument name of a built-in function.");
+    let _ = writeln!(w, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]");
+    let _ = writeln!(w, "pub enum Parameter {{");
+    for (v, _, c, _) in &params {
+        let _ = writeln!(w, "    /// `{c}`\n    {v},");
+    }
+    let _ = writeln!(w, "}}\n\nimpl Parameter {{");
+    let _ = writeln!(w, "    /// Every parameter.\n    pub const ALL: &'static [Parameter] = &[");
+    for (v, ..) in &params {
+        let _ = writeln!(w, "        Parameter::{v},");
+    }
+    let _ = writeln!(w, "    ];\n");
+    let _ = writeln!(w, "    /// Canonical spelling (NFC).\n    pub const fn canonical(self) -> &'static str {{\n        match self {{");
+    for (v, _, c, _) in &params {
+        let _ = writeln!(w, "            Parameter::{v} => {c:?},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// The built-in function this parameter belongs to.\n    pub const fn builtin(self) -> Builtin {{\n        match self {{");
+    for (v, b, _, _) in &params {
+        let _ = writeln!(w, "            Parameter::{v} => Builtin::{b},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// Whether the name awaits review.\n    pub const fn under_review(self) -> bool {{\n        match self {{");
+    for (v, _, _, r) in &params {
+        let _ = writeln!(w, "            Parameter::{v} => {r},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// Whether `name` (nukta-folded) is this parameter.\n    pub fn matches(self, name: &str) -> bool {{\n        fold_nukta(name) == fold_nukta(self.canonical())\n    }}\n}}\n");
+
+    // ---- methods
+    let mut owners: Vec<(String, String)> = types
+        .iter()
+        .map(|t| {
+            (
+                t.id.clone(),
+                format!("MethodOwner::Type(BuiltinType::{})", t.variant),
+            )
+        })
+        .collect();
+    owners.push(("file".to_owned(), "MethodOwner::File".to_owned()));
+    let mut seen = BTreeSet::new();
+    let mut methods = Vec::new();
+    for m in &file.method {
+        check_id(&m.id, "method", errors);
+        let Some((_, owner)) = owners.iter().find(|(id, _)| *id == m.type_) else {
+            errors.push(format!("method {:?}: unknown type {:?}", m.id, m.type_));
+            continue;
+        };
+        if !seen.insert((m.type_.clone(), m.id.clone())) {
+            errors.push(format!("duplicate method {:?} of {:?}", m.id, m.type_));
+        }
+        if !seen.insert((m.type_.clone(), format!("name:{}", fold_key(&m.canonical)))) {
+            errors.push(format!(
+                "method {:?} of {:?}: name collides with another method after nukta folding",
+                m.id, m.type_
+            ));
+        }
+        if !is_identifier_word(&nfc(&m.canonical)) {
+            errors.push(format!("method {:?}: not an identifier", m.id));
+        }
+        methods.push((
+            format!("{}{}", variant_name(&m.type_), variant_name(&m.id)),
+            owner.clone(),
+            nfc(&m.canonical),
+            fold_key(&m.canonical),
+            m.review,
+            m.id.clone(),
+        ));
+    }
+    let _ = writeln!(w, "/// A method of a built-in type.");
+    let _ = writeln!(w, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]");
+    let _ = writeln!(w, "pub enum Method {{");
+    for (v, _, c, ..) in &methods {
+        let _ = writeln!(w, "    /// `{c}`\n    {v},");
+    }
+    let _ = writeln!(w, "}}\n\nimpl Method {{");
+    let _ = writeln!(w, "    /// Canonical spelling (NFC).\n    pub const fn canonical(self) -> &'static str {{\n        match self {{");
+    for (v, _, c, ..) in &methods {
+        let _ = writeln!(w, "            Method::{v} => {c:?},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// The `id` from `keywords.toml`.\n    pub const fn id(self) -> &'static str {{\n        match self {{");
+    for (v, _, _, _, _, id) in &methods {
+        let _ = writeln!(w, "            Method::{v} => {id:?},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// Whether the name awaits review.\n    pub const fn under_review(self) -> bool {{\n        match self {{");
+    for (v, _, _, _, r, _) in &methods {
+        let _ = writeln!(w, "            Method::{v} => {r},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// The type the method belongs to.\n    pub const fn owner(self) -> MethodOwner {{\n        match self {{");
+    for (v, o, ..) in &methods {
+        let _ = writeln!(w, "            Method::{v} => {o},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(
+        w,
+        "    /// Every method.\n    pub const ALL: &'static [Method] = &["
+    );
+    for (v, ..) in &methods {
+        let _ = writeln!(w, "        Method::{v},");
+    }
+    let _ = writeln!(w, "    ];\n");
+    let _ = writeln!(w, "    /// Finds a method of `owner` by name (nukta-folded).\n    pub fn lookup(owner: MethodOwner, name: &str) -> Option<Method> {{\n        let folded = fold_nukta(name);\n        match (owner, &*folded) {{");
+    for (v, o, _, f, ..) in &methods {
+        let _ = writeln!(w, "            ({o}, {f:?}) => Some(Method::{v}),");
+    }
+    let _ = writeln!(w, "            _ => None,\n        }}\n    }}\n}}\n");
+
+    // ---- modules and members
+    check_unique_ids(file.module.iter().map(|m| m.id.as_str()), "module", errors);
+    let modules: Vec<(String, String, String, bool, String)> = file
+        .module
+        .iter()
+        .map(|m| {
+            (
+                variant_name(&m.id),
+                nfc(&m.canonical),
+                fold_key(&m.canonical),
+                m.review,
+                m.id.clone(),
+            )
+        })
+        .collect();
+    let _ = writeln!(w, "/// A module of the standard library.");
+    let _ = writeln!(w, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]");
+    let _ = writeln!(w, "pub enum StdModule {{");
+    for (v, c, ..) in &modules {
+        let _ = writeln!(w, "    /// `{c}`\n    {v},");
+    }
+    let _ = writeln!(w, "}}\n\nimpl StdModule {{");
+    let _ = writeln!(w, "    /// Canonical spelling (NFC).\n    pub const fn canonical(self) -> &'static str {{\n        match self {{");
+    for (v, c, ..) in &modules {
+        let _ = writeln!(w, "            StdModule::{v} => {c:?},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// Finds a module by name (nukta-folded).\n    pub fn from_name(name: &str) -> Option<StdModule> {{\n        match &*fold_nukta(name) {{");
+    for (v, _, f, ..) in &modules {
+        let _ = writeln!(w, "            {f:?} => Some(StdModule::{v}),");
+    }
+    let _ = writeln!(w, "            _ => None,\n        }}\n    }}\n}}\n");
+
+    let mut seen = BTreeSet::new();
+    let mut members = Vec::new();
+    for m in &file.module_member {
+        check_id(&m.id, "module_member", errors);
+        let Some(module) = modules.iter().find(|x| x.4 == m.module) else {
+            errors.push(format!(
+                "module_member {:?}: unknown module {:?}",
+                m.id, m.module
+            ));
+            continue;
+        };
+        if !seen.insert((m.module.clone(), fold_key(&m.canonical))) {
+            errors.push(format!(
+                "module_member {:?}: duplicate name in {:?}",
+                m.id, m.module
+            ));
+        }
+        if !is_identifier_word(&nfc(&m.canonical)) {
+            errors.push(format!("module_member {:?}: not an identifier", m.id));
+        }
+        members.push((
+            format!("{}{}", module.0, variant_name(&m.id)),
+            module.0.clone(),
+            nfc(&m.canonical),
+            m.review,
+        ));
+    }
+    let _ = writeln!(w, "/// A member of a standard-library module.");
+    let _ = writeln!(w, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]");
+    let _ = writeln!(w, "pub enum ModuleMember {{");
+    for (v, _, c, _) in &members {
+        let _ = writeln!(w, "    /// `{c}`\n    {v},");
+    }
+    let _ = writeln!(w, "}}\n\nimpl ModuleMember {{");
+    let _ = writeln!(
+        w,
+        "    /// Every member.\n    pub const ALL: &'static [ModuleMember] = &["
+    );
+    for (v, ..) in &members {
+        let _ = writeln!(w, "        ModuleMember::{v},");
+    }
+    let _ = writeln!(w, "    ];\n");
+    let _ = writeln!(w, "    /// Canonical spelling (NFC).\n    pub const fn canonical(self) -> &'static str {{\n        match self {{");
+    for (v, _, c, _) in &members {
+        let _ = writeln!(w, "            ModuleMember::{v} => {c:?},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// The module it belongs to.\n    pub const fn module(self) -> StdModule {{\n        match self {{");
+    for (v, m, _, _) in &members {
+        let _ = writeln!(w, "            ModuleMember::{v} => StdModule::{m},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n");
+    let _ = writeln!(w, "    /// Whether the name awaits review.\n    pub const fn under_review(self) -> bool {{\n        match self {{");
+    for (v, _, _, r) in &members {
+        let _ = writeln!(w, "            ModuleMember::{v} => {r},");
+    }
+    let _ = writeln!(w, "        }}\n    }}\n}}\n");
+    w
 }

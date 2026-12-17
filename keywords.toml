@@ -517,3 +517,457 @@ roman = "likhat (text)"
 review = true
 
 # By convention (not a keyword): the first method parameter is named ਆਪ (aap, "self").
+
+# ---------------------------------------------------------------- parameters of built-ins
+# Keyword-argument names used by built-in functions (SPEC §6).
+
+[[parameter]]
+id = "sep"
+builtin = "print"
+canonical = "ਵਿਚਕਾਰ"
+roman = "vichkaar"
+
+[[parameter]]
+id = "end"
+builtin = "print"
+canonical = "ਅੰਤ"
+roman = "ant"
+
+[[parameter]]
+id = "prompt"
+builtin = "input"
+canonical = "ਸਵਾਲ"
+roman = "savaal"
+
+[[parameter]]
+id = "start"
+builtin = "range"
+canonical = "ਸ਼ੁਰੂ"
+roman = "shuru"
+
+[[parameter]]
+id = "stop"
+builtin = "range"
+canonical = "ਅੰਤ"
+roman = "ant"
+
+[[parameter]]
+id = "step"
+builtin = "range"
+canonical = "ਕਦਮ"
+roman = "kadam"
+
+[[parameter]]
+id = "start"
+builtin = "enumerate"
+canonical = "ਸ਼ੁਰੂ"
+roman = "shuru"
+review = true
+
+[[parameter]]
+id = "start"
+builtin = "sum"
+canonical = "ਸ਼ੁਰੂ"
+roman = "shuru"
+review = true
+
+[[parameter]]
+id = "mode"
+builtin = "open"
+canonical = "ਢੰਗ"
+roman = "dhang"
+review = true
+
+# ---------------------------------------------------------------- methods of built-in types
+# Proposed during phase 2 (SPEC §6, §9.1). All need the maintainer's review.
+# `type` is a type id from the [[type]] table, or "file" for file objects.
+
+[[method]]
+type = "list"
+id = "append"
+canonical = "ਜੋੜੋ"
+roman = "jorho"
+review = true
+
+[[method]]
+type = "list"
+id = "pop"
+canonical = "ਕੱਢੋ"
+roman = "kaddho"
+review = true
+
+[[method]]
+type = "list"
+id = "insert"
+canonical = "ਪਾਓ"
+roman = "pao"
+review = true
+
+[[method]]
+type = "list"
+id = "remove"
+canonical = "ਹਟਾਓ"
+roman = "hatao"
+review = true
+
+[[method]]
+type = "list"
+id = "extend"
+canonical = "ਵਧਾਓ"
+roman = "vadhao"
+review = true
+
+[[method]]
+type = "list"
+id = "index"
+canonical = "ਥਾਂ"
+roman = "thaan"
+review = true
+
+[[method]]
+type = "list"
+id = "count"
+canonical = "ਗਿਣੋ"
+roman = "gino"
+review = true
+
+[[method]]
+type = "list"
+id = "sort"
+canonical = "ਛਾਂਟੋ"
+roman = "chhaanto"
+review = true
+
+[[method]]
+type = "list"
+id = "reverse"
+canonical = "ਉਲਟਾਓ"
+roman = "ultao"
+review = true
+
+[[method]]
+type = "list"
+id = "clear"
+canonical = "ਸਾਫ਼_ਕਰੋ"
+roman = "saaf_karo"
+review = true
+
+[[method]]
+type = "list"
+id = "copy"
+canonical = "ਨਕਲ"
+roman = "nakal"
+review = true
+
+[[method]]
+type = "tuple"
+id = "index"
+canonical = "ਥਾਂ"
+roman = "thaan"
+review = true
+
+[[method]]
+type = "tuple"
+id = "count"
+canonical = "ਗਿਣੋ"
+roman = "gino"
+review = true
+
+[[method]]
+type = "dict"
+id = "keys"
+canonical = "ਕੁੰਜੀਆਂ"
+roman = "kunjiyaan"
+review = true
+
+[[method]]
+type = "dict"
+id = "values"
+canonical = "ਮੁੱਲ"
+roman = "mull"
+review = true
+
+[[method]]
+type = "dict"
+id = "items"
+canonical = "ਜੋੜੇ"
+roman = "jorhe"
+review = true
+
+[[method]]
+type = "dict"
+id = "get"
+canonical = "ਲਵੋ"
+roman = "lavo"
+review = true
+
+[[method]]
+type = "dict"
+id = "pop"
+canonical = "ਕੱਢੋ"
+roman = "kaddho"
+review = true
+
+[[method]]
+type = "dict"
+id = "update"
+canonical = "ਨਵਿਆਓ"
+roman = "naviao"
+review = true
+
+[[method]]
+type = "dict"
+id = "clear"
+canonical = "ਸਾਫ਼_ਕਰੋ"
+roman = "saaf_karo"
+review = true
+
+[[method]]
+type = "dict"
+id = "copy"
+canonical = "ਨਕਲ"
+roman = "nakal"
+review = true
+
+[[method]]
+type = "set"
+id = "add"
+canonical = "ਪਾਓ"
+roman = "pao"
+review = true
+
+[[method]]
+type = "set"
+id = "remove"
+canonical = "ਹਟਾਓ"
+roman = "hatao"
+review = true
+
+[[method]]
+type = "set"
+id = "discard"
+canonical = "ਤਿਆਗੋ"
+roman = "tiaago"
+review = true
+
+[[method]]
+type = "set"
+id = "union"
+canonical = "ਸੰਘ"
+roman = "sangh"
+review = true
+
+[[method]]
+type = "set"
+id = "intersection"
+canonical = "ਸਾਂਝ"
+roman = "saanjh"
+review = true
+
+[[method]]
+type = "set"
+id = "difference"
+canonical = "ਫ਼ਰਕ"
+roman = "farak"
+review = true
+
+[[method]]
+type = "set"
+id = "clear"
+canonical = "ਸਾਫ਼_ਕਰੋ"
+roman = "saaf_karo"
+review = true
+
+[[method]]
+type = "set"
+id = "copy"
+canonical = "ਨਕਲ"
+roman = "nakal"
+review = true
+
+[[method]]
+type = "str"
+id = "upper"
+canonical = "ਵੱਡੇ_ਅੱਖਰ"
+roman = "vadde_akkhar"
+review = true
+
+[[method]]
+type = "str"
+id = "lower"
+canonical = "ਛੋਟੇ_ਅੱਖਰ"
+roman = "chhote_akkhar"
+review = true
+
+[[method]]
+type = "str"
+id = "strip"
+canonical = "ਛਾਂਗੋ"
+roman = "chhaango"
+review = true
+
+[[method]]
+type = "str"
+id = "split"
+canonical = "ਵੰਡੋ"
+roman = "vando"
+review = true
+
+[[method]]
+type = "str"
+id = "join"
+canonical = "ਪਰੋਵੋ"
+roman = "parovo"
+review = true
+
+[[method]]
+type = "str"
+id = "replace"
+canonical = "ਬਦਲੋ"
+roman = "badlo"
+review = true
+
+[[method]]
+type = "str"
+id = "startswith"
+canonical = "ਸ਼ੁਰੂ_ਹੁੰਦੀ"
+roman = "shuru_hundi"
+review = true
+
+[[method]]
+type = "str"
+id = "endswith"
+canonical = "ਖ਼ਤਮ_ਹੁੰਦੀ"
+roman = "khatam_hundi"
+review = true
+
+[[method]]
+type = "str"
+id = "find"
+canonical = "ਲੱਭੋ"
+roman = "labbho"
+review = true
+
+[[method]]
+type = "str"
+id = "count"
+canonical = "ਗਿਣੋ"
+roman = "gino"
+review = true
+
+[[method]]
+type = "file"
+id = "read"
+canonical = "ਪੜ੍ਹੋ"
+roman = "parho"
+review = true
+
+[[method]]
+type = "file"
+id = "write"
+canonical = "ਲਿਖੋ"
+roman = "likho"
+review = true
+
+[[method]]
+type = "file"
+id = "close"
+canonical = "ਬੰਦ_ਕਰੋ"
+roman = "band_karo"
+review = true
+
+# ---------------------------------------------------------------- standard library (SPEC §5.11)
+
+[[module]]
+id = "math"
+canonical = "ਗਣਿਤ"
+roman = "ganit"
+
+[[module]]
+id = "time"
+canonical = "ਸਮਾਂ"
+roman = "samaan"
+review = true
+
+[[module_member]]
+module = "math"
+id = "sqrt"
+canonical = "ਜੜ੍ਹ"
+roman = "jarh"
+
+[[module_member]]
+module = "math"
+id = "pi"
+canonical = "ਪਾਈ"
+roman = "pai"
+review = true
+
+[[module_member]]
+module = "math"
+id = "e"
+canonical = "ਈ"
+roman = "ee"
+review = true
+
+[[module_member]]
+module = "math"
+id = "abs"
+canonical = "ਨਿਰਪੇਖ"
+roman = "nirpekh"
+review = true
+
+[[module_member]]
+module = "math"
+id = "floor"
+canonical = "ਹੇਠਲਾ"
+roman = "hethla"
+review = true
+
+[[module_member]]
+module = "math"
+id = "ceil"
+canonical = "ਉੱਪਰਲਾ"
+roman = "upparla"
+review = true
+
+[[module_member]]
+module = "math"
+id = "pow"
+canonical = "ਘਾਤ"
+roman = "ghaat"
+review = true
+
+[[module_member]]
+module = "math"
+id = "sin"
+canonical = "ਸਾਈਨ"
+roman = "sine"
+review = true
+
+[[module_member]]
+module = "math"
+id = "cos"
+canonical = "ਕੋਸਾਈਨ"
+roman = "cosine"
+review = true
+
+[[module_member]]
+module = "math"
+id = "log"
+canonical = "ਲਘੂਗਣਕ"
+roman = "laghuganak"
+review = true
+
+[[module_member]]
+module = "time"
+id = "now"
+canonical = "ਹੁਣ"
+roman = "hun"
+review = true
+
+[[module_member]]
+module = "time"
+id = "sleep"
+canonical = "ਠਹਿਰੋ"
+roman = "thehro"
+review = true

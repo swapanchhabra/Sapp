@@ -40,6 +40,36 @@ errors (exit code 1). Placeholders in braces are filled in per message.
 | R0208 | ਕਾਰਜ ਬਹੁਤ ਡੂੰਘਾਈ ਤੱਕ ਆਪਣੇ ਆਪ ਨੂੰ ਬੁਲਾ ਰਿਹਾ ਹੈ | recursion too deep |
 | R0209 | {type} ਉੱਤੇ ਚੱਕਰ ਨਹੀਂ ਚਲਾਇਆ ਜਾ ਸਕਦਾ | {type} is not iterable |
 | R0210 | '{text}' ਨੂੰ ਗਿਣਤੀ ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ | '{text}' cannot be converted to a number |
+| R0211 | {type} ਨੂੰ ਕੁੰਜੀ ਵਜੋਂ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ | {type} cannot be used as a key (unhashable) |
+| R0212 | {type} ਨੂੰ ਬੁਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ | {type} is not callable |
+| R0213 | '{op}' {a} ਉੱਤੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ | '{op}' is not supported for {a} |
+| R0214 | {type} ਦਾ ਸੂਚਕ {i} ਨਹੀਂ ਹੋ ਸਕਦਾ | {i} cannot index a {type} |
+| R0215 | {n} ਮੁੱਲ ਚਾਹੀਦੇ ਸਨ, {m} ਮਿਲੇ | expected {n} values to unpack, got {m} |
+| R0216 | ਯਕੀਨੀ ਬਣਾਈ ਸ਼ਰਤ ਸੱਚ ਨਹੀਂ ਨਿਕਲੀ | assertion failed |
+| R0217 | '{f}' ਨੂੰ '{name}' ਨਾਮ ਦਾ ਮੁੱਲ ਨਹੀਂ ਚਾਹੀਦਾ | '{f}' got an unexpected keyword argument '{name}' |
+| R0218 | '{f}' ਨੂੰ '{name}' ਦੋ ਵਾਰ ਮਿਲਿਆ | '{f}' got multiple values for '{name}' |
+| R0219 | ਸਿਰਫ਼ ਗਲਤੀਆਂ ਸੁੱਟੀਆਂ ਜਾਂ ਫੜੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ, {type} ਨਹੀਂ | only exceptions can be raised or caught, not {type} |
+| R0220 | ਦੁਬਾਰਾ ਸੁੱਟਣ ਲਈ ਕੋਈ ਗਲਤੀ ਨਹੀਂ ਹੈ | no active exception to re-raise |
+| R0221 | ਕਦਮ ਸਿਫ਼ਰ ਨਹੀਂ ਹੋ ਸਕਦਾ | step cannot be zero |
+| R0222 | '{f}' ਨੂੰ ਖਾਲੀ ਲੜੀ ਮਿਲੀ | '{f}' got an empty sequence |
+| R0223 | ਮਾਪੇ ਵਜੋਂ ਸ਼੍ਰੇਣੀ ਚਾਹੀਦੀ ਹੈ, {type} ਮਿਲਿਆ | the parent must be a class, not {type} |
+| R0224 | '{f}' ਸਿਰਫ਼ ਸ਼੍ਰੇਣੀ ਦੇ ਢੰਗ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ | '{f}' can only be used inside a method |
+| R0225 | {type} ਨੂੰ {target} ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ | {type} cannot be converted to {target} |
+| R0226 | ਗਿਣਤੀ ਬਹੁਤ ਵੱਡੀ ਹੈ | number too large |
+| R0227 | {type} ਦੇ ਗੁਣ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕਦੇ | attributes of {type} cannot be set |
+| R0228 | {type} ਵਿੱਚ ਮੁੱਲ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕਦੇ | {type} does not support item assignment |
+| R0229 | {v} ਨਹੀਂ ਮਿਲਿਆ | {v} not found |
+| R0230 | ਖਾਲੀ {type} ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਕੱਢਿਆ ਜਾ ਸਕਦਾ | cannot pop from an empty {type} |
+| R0231 | ਨਕਾਰਾਤਮਕ ਖਿਸਕਾਅ | negative shift count |
+| R0232 | '{f}' ਲਈ ਇਹ ਮੁੱਲ ਸੀਮਾ ਤੋਂ ਬਾਹਰ ਹੈ | math domain error in '{f}' |
+| R0233 | '{f}' ਨੂੰ {expected} ਚਾਹੀਦਾ ਸੀ, {type} ਮਿਲਿਆ | '{f}' expected {expected}, got {type} |
+| R0234 | '{name}' ਮੋਡੀਊਲ ਨਹੀਂ ਮਿਲਿਆ | module '{name}' not found |
+| R0235 | '{module}' ਵਿੱਚ '{name}' ਨਹੀਂ ਹੈ | cannot import '{name}' from '{module}' |
+| R0236 | '{path}' ਫ਼ਾਈਲ ਨਾਲ ਕੰਮ ਨਹੀਂ ਹੋ ਸਕਿਆ: {reason} | file operation on '{path}' failed: {reason} |
+| R0237 | ਹੋਰ ਇਨਪੁੱਟ ਨਹੀਂ ਹੈ | no more input (end of file) |
+| R0238 | ਬੰਦ ਫ਼ਾਈਲ ਨਾਲ ਕੰਮ ਨਹੀਂ ਹੋ ਸਕਦਾ | operation on a closed file |
+| R0239 | ਅਣਜਾਣ ਫ਼ਾਈਲ ਢੰਗ '{mode}' | unknown file mode '{mode}' |
+| R0240 | '{name}' ਹਾਲੇ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ | module '{name}' is still being loaded |
 
 ## Hints
 

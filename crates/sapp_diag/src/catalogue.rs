@@ -72,6 +72,66 @@ pub enum Code {
     R0209,
     /// Invalid number conversion.
     R0210,
+    /// Unhashable type.
+    R0211,
+    /// Not callable.
+    R0212,
+    /// Unsupported unary operand.
+    R0213,
+    /// Index of wrong type.
+    R0214,
+    /// Unpacking count mismatch.
+    R0215,
+    /// Assertion failed.
+    R0216,
+    /// Unexpected keyword argument.
+    R0217,
+    /// Argument given twice.
+    R0218,
+    /// Raised value is not an exception.
+    R0219,
+    /// Bare raise with no active exception.
+    R0220,
+    /// Step is zero.
+    R0221,
+    /// Empty sequence.
+    R0222,
+    /// Base is not a class.
+    R0223,
+    /// super() outside a method.
+    R0224,
+    /// Cannot convert.
+    R0225,
+    /// Number too large.
+    R0226,
+    /// Attribute cannot be set.
+    R0227,
+    /// Item assignment on immutable value.
+    R0228,
+    /// Value not found.
+    R0229,
+    /// Pop from empty container.
+    R0230,
+    /// Negative shift count.
+    R0231,
+    /// Math domain error.
+    R0232,
+    /// Wrong argument type.
+    R0233,
+    /// Module not found.
+    R0234,
+    /// Name not in module.
+    R0235,
+    /// File error.
+    R0236,
+    /// Input ended.
+    R0237,
+    /// Closed file.
+    R0238,
+    /// Unknown file mode.
+    R0239,
+    /// Circular import used before definition.
+    R0240,
 }
 
 /// One catalogue entry.
@@ -143,6 +203,36 @@ entries! {
     R0208, "ਕਾਰਜ ਬਹੁਤ ਡੂੰਘਾਈ ਤੱਕ ਆਪਣੇ ਆਪ ਨੂੰ ਬੁਲਾ ਰਿਹਾ ਹੈ", "recursion too deep", [];
     R0209, "{type} ਉੱਤੇ ਚੱਕਰ ਨਹੀਂ ਚਲਾਇਆ ਜਾ ਸਕਦਾ", "{type} is not iterable", ["type"];
     R0210, "'{text}' ਨੂੰ ਗਿਣਤੀ ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ", "'{text}' cannot be converted to a number", ["text"];
+    R0211, "{type} ਨੂੰ ਕੁੰਜੀ ਵਜੋਂ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ", "{type} cannot be used as a key (unhashable)", ["type"];
+    R0212, "{type} ਨੂੰ ਬੁਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ", "{type} is not callable", ["type"];
+    R0213, "'{op}' {a} ਉੱਤੇ ਨਹੀਂ ਚੱਲ ਸਕਦਾ", "'{op}' is not supported for {a}", ["op", "a"];
+    R0214, "{type} ਦਾ ਸੂਚਕ {i} ਨਹੀਂ ਹੋ ਸਕਦਾ", "{i} cannot index a {type}", ["type", "i"];
+    R0215, "{n} ਮੁੱਲ ਚਾਹੀਦੇ ਸਨ, {m} ਮਿਲੇ", "expected {n} values to unpack, got {m}", ["n", "m"];
+    R0216, "ਯਕੀਨੀ ਬਣਾਈ ਸ਼ਰਤ ਸੱਚ ਨਹੀਂ ਨਿਕਲੀ", "assertion failed", [];
+    R0217, "'{f}' ਨੂੰ '{name}' ਨਾਮ ਦਾ ਮੁੱਲ ਨਹੀਂ ਚਾਹੀਦਾ", "'{f}' got an unexpected keyword argument '{name}'", ["f", "name"];
+    R0218, "'{f}' ਨੂੰ '{name}' ਦੋ ਵਾਰ ਮਿਲਿਆ", "'{f}' got multiple values for '{name}'", ["f", "name"];
+    R0219, "ਸਿਰਫ਼ ਗਲਤੀਆਂ ਸੁੱਟੀਆਂ ਜਾਂ ਫੜੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ, {type} ਨਹੀਂ", "only exceptions can be raised or caught, not {type}", ["type"];
+    R0220, "ਦੁਬਾਰਾ ਸੁੱਟਣ ਲਈ ਕੋਈ ਗਲਤੀ ਨਹੀਂ ਹੈ", "no active exception to re-raise", [];
+    R0221, "ਕਦਮ ਸਿਫ਼ਰ ਨਹੀਂ ਹੋ ਸਕਦਾ", "step cannot be zero", [];
+    R0222, "'{f}' ਨੂੰ ਖਾਲੀ ਲੜੀ ਮਿਲੀ", "'{f}' got an empty sequence", ["f"];
+    R0223, "ਮਾਪੇ ਵਜੋਂ ਸ਼੍ਰੇਣੀ ਚਾਹੀਦੀ ਹੈ, {type} ਮਿਲਿਆ", "the parent must be a class, not {type}", ["type"];
+    R0224, "'{f}' ਸਿਰਫ਼ ਸ਼੍ਰੇਣੀ ਦੇ ਢੰਗ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ", "'{f}' can only be used inside a method", ["f"];
+    R0225, "{type} ਨੂੰ {target} ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ", "{type} cannot be converted to {target}", ["type", "target"];
+    R0226, "ਗਿਣਤੀ ਬਹੁਤ ਵੱਡੀ ਹੈ", "number too large", [];
+    R0227, "{type} ਦੇ ਗੁਣ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕਦੇ", "attributes of {type} cannot be set", ["type"];
+    R0228, "{type} ਵਿੱਚ ਮੁੱਲ ਬਦਲੇ ਨਹੀਂ ਜਾ ਸਕਦੇ", "{type} does not support item assignment", ["type"];
+    R0229, "{v} ਨਹੀਂ ਮਿਲਿਆ", "{v} not found", ["v"];
+    R0230, "ਖਾਲੀ {type} ਵਿੱਚੋਂ ਕੁਝ ਨਹੀਂ ਕੱਢਿਆ ਜਾ ਸਕਦਾ", "cannot pop from an empty {type}", ["type"];
+    R0231, "ਨਕਾਰਾਤਮਕ ਖਿਸਕਾਅ", "negative shift count", [];
+    R0232, "'{f}' ਲਈ ਇਹ ਮੁੱਲ ਸੀਮਾ ਤੋਂ ਬਾਹਰ ਹੈ", "math domain error in '{f}'", ["f"];
+    R0233, "'{f}' ਨੂੰ {expected} ਚਾਹੀਦਾ ਸੀ, {type} ਮਿਲਿਆ", "'{f}' expected {expected}, got {type}", ["f", "expected", "type"];
+    R0234, "'{name}' ਮੋਡੀਊਲ ਨਹੀਂ ਮਿਲਿਆ", "module '{name}' not found", ["name"];
+    R0235, "'{module}' ਵਿੱਚ '{name}' ਨਹੀਂ ਹੈ", "cannot import '{name}' from '{module}'", ["module", "name"];
+    R0236, "'{path}' ਫ਼ਾਈਲ ਨਾਲ ਕੰਮ ਨਹੀਂ ਹੋ ਸਕਿਆ: {reason}", "file operation on '{path}' failed: {reason}", ["path", "reason"];
+    R0237, "ਹੋਰ ਇਨਪੁੱਟ ਨਹੀਂ ਹੈ", "no more input (end of file)", [];
+    R0238, "ਬੰਦ ਫ਼ਾਈਲ ਨਾਲ ਕੰਮ ਨਹੀਂ ਹੋ ਸਕਦਾ", "operation on a closed file", [];
+    R0239, "ਅਣਜਾਣ ਫ਼ਾਈਲ ਢੰਗ '{mode}'", "unknown file mode '{mode}'", ["mode"];
+    R0240, "'{name}' ਹਾਲੇ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ", "module '{name}' is still being loaded", ["name"];
 }
 
 /// A short note attached under the caret of a diagnostic.
@@ -174,6 +264,15 @@ impl Hint {
         }
     }
 }
+
+/// First line of a traceback (SPEC §7.2).
+pub const TRACE_HEADER: &str = "ਪਿੱਛਾ (ਸਭ ਤੋਂ ਤਾਜ਼ਾ ਆਖਰ ਵਿੱਚ):";
+/// A traceback line for a frame inside a function.
+pub const TRACE_FRAME_FUNCTION: &str = "  ਫ਼ਾਈਲ {file}, ਲਾਈਨ {line}, ਕਾਰਜ {name} ਵਿੱਚ";
+/// Replaces runs of identical traceback lines after the first three (🔎 REVIEW).
+pub const TRACE_REPEATED: &str = "  [ਪਿਛਲੀ ਲਾਈਨ {n} ਵਾਰ ਹੋਰ ਦੁਹਰਾਈ ਗਈ]";
+/// A traceback line for module-level code (🔎 REVIEW).
+pub const TRACE_FRAME_MODULE: &str = "  ਫ਼ਾਈਲ {file}, ਲਾਈਨ {line}";
 
 /// Help text of the `sapp` command (🔎 REVIEW wording).
 pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗਰਾਮਿੰਗ ਭਾਸ਼ਾ

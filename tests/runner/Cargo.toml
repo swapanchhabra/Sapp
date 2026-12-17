@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 sapp_diag.workspace = true
 sapp_syntax.workspace = true
+sapp_eval.workspace = true
 
 [lints]
 workspace = true

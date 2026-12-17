@@ -200,3 +200,78 @@ Newest last. Each entry: context, decision, alternatives.
   thread with a 256 MiB stack. Usage errors exit with code 2. All three new
   codes are added to SPEC §7.3 marked 🔎 REVIEW.
 - **Alternatives.** `clap` with English errors; growing the stack without a limit.
+
+## D018 — One object model, two engines
+
+- **Context.** SPEC §0 requires a tree-walker and a bytecode VM that pass the
+  same suite. Values, operators, built-ins and messages must not drift apart.
+- **Decision.** `sapp_eval` holds the shared runtime (`value`, `runtime`,
+  `builtins`, `methods`, `stdlib`, `modules`) behind an `Engine` trait, plus
+  the tree-walker (`interp`). `sapp_vm` reuses the runtime and implements
+  `Engine` with its own compiler, frames and calls. Differential tests then
+  check evaluation order, scoping and control flow — where the engines differ.
+- **Alternatives.** A third crate for the runtime (CLAUDE.md fixes the crate
+  list); duplicating the runtime (would drift).
+
+## D019 — Names for methods, parameters and the standard library
+
+- **Context.** SPEC §6 and §9.1 leave method names open ("written during
+  phase 2, 🔎 REVIEW each name"). Golden rule 2 forbids hard-coding them.
+- **Decision.** New tables in `keywords.toml`: `[[parameter]]` (keyword
+  arguments of built-ins: ਵਿਚਕਾਰ, ਅੰਤ, ਸਵਾਲ, ਸ਼ੁਰੂ, ਕਦਮ, …), `[[method]]` (list,
+  tuple, dict, set, text and file methods), `[[module]]` and
+  `[[module_member]]` (ਗਣਿਤ, ਸਮਾਂ). Every new name is `review = true`.
+  `docs/builtins.md` is generated from them and checked by a test.
+  Notable picks: text `join` is ਪਰੋਵੋ ("thread together") to avoid clashing with
+  list `append` ਜੋੜੋ; reserved keywords are avoided (`update` is ਨਵਿਆਓ, not
+  ਮਿਲਾਓ; `sleep` is ਠਹਿਰੋ, not ਉਡੀਕੋ). Words used only for display (ਮੋਡੀਊਲ, ਫ਼ਾਈਲ,
+  ਵਸਤੂ) live in `sapp_eval::words`.
+- **Alternatives.** English method names (breaks "Punjabi first").
+
+## D020 — Run-time behaviour the spec leaves open
+
+- **Context.** SPEC §5–6 describe the language; several details need a rule.
+- **Decision.** (Python's behaviour unless stated.)
+  - Grapheme clusters are UAX #29 *extended* clusters exactly. Unicode does not
+    join Gurmukhi conjuncts (GB9c covers other Indic scripts only), so
+    `ਲੰਬਾਈ("ਪ੍ਰ")` is 2 and `ਲੰਬਾਈ("ਸ਼੍ਰੇਣੀ")` is 3 — pinned by
+    `run/string_graphemes_tricky`. 🔎 REVIEW: a reader may count ਪ੍ਰ as one.
+  - Substring search (`ਵਿੱਚ`, ਲੱਭੋ, ਵੰਡੋ, ਬਦਲੋ, ਗਿਣੋ) matches only on grapheme
+    boundaries: `"ਕ" ਵਿੱਚ "ਕਿਤਾਬ"` is ਝੂਠ.
+  - `ਅਤੇ` / `ਜਾਂ` return one of their operands, like Python.
+  - Default values are evaluated at each call in the function's *defining*
+    scope (earlier parameters are not visible), per SPEC §5.7.
+  - `ਨੰਬਰਵਾਰ` and `ਜੋੜੀਆਂ` return lists of tuples (no iterator protocol in
+    v0.1). Iterating a dict or set iterates a snapshot of its keys.
+  - Exception messages: an exception's text is its first constructor argument
+    (empty without one); `ਲਿਖਤ(ਗ)` gives it. Constructor arguments are stored
+    even when the class defines its own `__ਸ਼ੁਰੂ__`.
+  - Module-level traceback lines omit the "in function" part. Runs of more
+    than three identical lines are collapsed (`TRACE_REPEATED`).
+  - Values print as: ਸੱਚ / ਝੂਠ / ਖਾਲੀ; floats like Python (`1e+16`, `inf`,
+    `nan` 🔎 REVIEW); text inside containers in single quotes; empty set as
+    `ਸਮੂਹ()`; functions `<ਕਾਰਜ name>`; classes and types `<ਸ਼੍ਰੇਣੀ name>`;
+    instances without `__ਲਿਖਤ__` as `<Name ਵਸਤੂ>` (no addresses, so output is
+    deterministic).
+  - `__ਲਿਖਤ__` is used both by `ਲਿਖੋ` and inside containers.
+  - `ਪੂਰਨ("…")`/`ਦਸ਼ਮਲਵ("…")` accept either digit system (not mixed),
+    surrounding spaces and `_`.
+  - Mixed int/float ordering compares through `f64`.
+  - Results over 2²⁴ bits, sequence repetition over 2²⁸ items and `ਲੜੀ` over
+    2²⁶ items when materialized raise ਮੁੱਲ_ਗਲਤੀ (R0226) instead of exhausting memory.
+  - New run-time codes R0211–R0240 (see `docs/errors.md`), all 🔎 REVIEW.
+- **Alternatives.** Copying Python output exactly (`<class 'int'>`, addresses).
+
+## D021 — Modules and files
+
+- **Context.** SPEC §5.11 defines the search order; packages and file modes
+  are not specified.
+- **Decision.** `ਲਿਆਓ a.b` loads `a/b.sapp` and binds `a` to a namespace
+  module whose `b` is the loaded module (Python's binding); `ਵਜੋਂ` binds the
+  leaf. A module is registered before it runs, so circular imports see a
+  partly initialized module. File names are tried in NFC and then NFD (macOS).
+  A compile error in an imported file raises ਲਿਆਓ_ਗਲਤੀ with the one-line
+  diagnostic. `ਖੋਲ੍ਹੋ(path, ਢੰਗ)` accepts `"r"`/`"ਪ"`, `"w"`/`"ਲ"`,
+  `"a"`/`"ਜ"` (🔎 REVIEW); files are used with ਪੜ੍ਹੋ / ਲਿਖੋ / ਬੰਦ_ਕਰੋ because
+  `ਨਾਲ` stays E0110 until its enter/exit method names are in `keywords.toml`.
+- **Alternatives.** Package `__init__` files (not in v0.1).
