@@ -158,6 +158,8 @@ pub enum TokenKind {
     Dedent,
     /// End of file.
     Eof,
+    /// A comment, without `#` (only from `lex_with_comments`).
+    Comment(String),
 }
 
 /// A token with its location in the normalized text.
@@ -183,6 +185,7 @@ impl TokenKind {
             TokenKind::Indent => "Indent".to_owned(),
             TokenKind::Dedent => "Dedent".to_owned(),
             TokenKind::Eof => "Eof".to_owned(),
+            TokenKind::Comment(c) => format!("Comment {}", quote_text(c)),
         }
     }
 
@@ -198,6 +201,7 @@ impl TokenKind {
             TokenKind::Indent => "⇥".to_owned(),
             TokenKind::Dedent => "⇤".to_owned(),
             TokenKind::Eof => "∎".to_owned(),
+            TokenKind::Comment(c) => format!("#{c}"),
         }
     }
 }

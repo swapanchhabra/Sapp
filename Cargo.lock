@@ -355,7 +355,7 @@ dependencies = [
 
 [[package]]
 name = "sapp_cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "sapp_diag",
  "sapp_eval",
@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "sapp_conformance"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "sapp_diag",
  "sapp_eval",
@@ -375,14 +375,14 @@ dependencies = [
 
 [[package]]
 name = "sapp_diag"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "unicode-segmentation",
 ]
 
 [[package]]
 name = "sapp_eval"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "num-bigint",
  "sapp_diag",
@@ -393,7 +393,7 @@ dependencies = [
 
 [[package]]
 name = "sapp_syntax"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "insta",
  "proptest",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "sapp_vm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "sapp_diag",
  "sapp_eval",

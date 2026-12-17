@@ -22,6 +22,14 @@ pub fn lex_str(text: &str) -> Result<Vec<Token>, Diagnostic> {
     Lexer::new(text).run()
 }
 
+/// Lexes a file keeping comments as [`TokenKind::Comment`] tokens (for the
+/// formatter). The parser does not accept comment tokens.
+pub fn lex_with_comments(source: &SourceFile) -> Result<Vec<Token>, Diagnostic> {
+    let mut l = Lexer::new(source.text());
+    l.keep_comments = true;
+    l.run()
+}
+
 /// Value of an ASCII or Gurmukhi digit, with whether it is Gurmukhi.
 fn digit(c: char) -> Option<(u32, bool)> {
     match c {
@@ -55,6 +63,7 @@ struct Lexer<'a> {
     indents: Vec<usize>,
     brackets: Vec<(Op, Span)>,
     at_line_start: bool,
+    keep_comments: bool,
 }
 
 impl<'a> Lexer<'a> {
@@ -66,6 +75,7 @@ impl<'a> Lexer<'a> {
             indents: vec![0],
             brackets: Vec::new(),
             at_line_start: true,
+            keep_comments: false,
         }
     }
 
@@ -96,10 +106,16 @@ impl<'a> Lexer<'a> {
 
     /// Whether the current logical line already produced a token.
     fn line_has_tokens(&self) -> bool {
-        matches!(
-            self.tokens.last(),
-            Some(t) if !matches!(t.kind, TokenKind::Newline | TokenKind::Indent | TokenKind::Dedent)
-        )
+        self.tokens
+            .iter()
+            .rev()
+            .find(|t| !matches!(t.kind, TokenKind::Comment(_)))
+            .is_some_and(|t| {
+                !matches!(
+                    t.kind,
+                    TokenKind::Newline | TokenKind::Indent | TokenKind::Dedent
+                )
+            })
     }
 
     fn run(mut self) -> Result<Vec<Token>, Diagnostic> {
@@ -144,11 +160,20 @@ impl<'a> Lexer<'a> {
     }
 
     fn skip_comment(&mut self) {
+        let start = self.pos;
         while let Some(c) = self.peek() {
             if c == '\n' || (c == '\r' && self.peek_at(1) == Some('\n')) {
                 break;
             }
             self.bump();
+        }
+        if self.keep_comments {
+            let text = self.text.get(start..self.pos).unwrap_or_default();
+            let text = text.strip_prefix('#').unwrap_or(text).trim_end().to_owned();
+            self.tokens.push(Token {
+                kind: TokenKind::Comment(text),
+                span: Span::new(start, self.pos),
+            });
         }
     }
 

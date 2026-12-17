@@ -14,6 +14,9 @@ pub const COMPILE_ERROR: u8 = 2;
 
 /// Runs the command line `args` (without the program name).
 pub fn dispatch(args: &[String]) -> u8 {
+    if args.first().map(String::as_str) == Some("fmt") {
+        return fmt(args.get(1..).unwrap_or_default());
+    }
     let mut it = args.iter().map(String::as_str);
     match (it.next(), it.next(), it.next()) {
         (None, ..) | (Some("help" | "ਮਦਦ" | "--help" | "-h"), None, _) => {
@@ -24,6 +27,7 @@ pub fn dispatch(args: &[String]) -> u8 {
         (Some("run" | "ਚਲਾਓ"), Some("--eval"), Some(file)) => run(file, Engine::Eval),
         (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file, Engine::default()),
         (Some("repl"), None, _) => repl(),
+        (Some("lsp"), None, _) => crate::lsp::serve(),
         (Some(file), None, _) if file.ends_with(".sapp") => run(file, Engine::default()),
         (Some("tokens"), Some(file), None) => tokens(file),
         (Some("ast"), Some(file), None) => ast(file),
@@ -169,4 +173,46 @@ fn repl() -> u8 {
         }
         chunk.clear();
     }
+}
+
+/// `sapp fmt [--check] files…`: exit 1 with `--check` if any file would change.
+fn fmt(args: &[String]) -> u8 {
+    use sapp_diag::catalogue::{fill, FMT_DONE, FMT_NEEDED};
+    let check = args.first().map(String::as_str) == Some("--check");
+    let files = if check {
+        args.get(1..).unwrap_or_default()
+    } else {
+        args
+    };
+    let mut status = OK;
+    for path in files {
+        let src = match load(path) {
+            Ok(s) => s,
+            Err(code) => return code,
+        };
+        let formatted = match sapp_syntax::format_source(&src) {
+            Ok(f) => f,
+            Err(d) => {
+                eprint!("{}", d.render(&src));
+                return COMPILE_ERROR;
+            }
+        };
+        if formatted == src.original() {
+            continue;
+        }
+        let msg = |t: &str| fill(t, &[("file", path.clone())]);
+        if check {
+            println!("{}", msg(FMT_NEEDED));
+            status = RUNTIME_ERROR;
+        } else if std::fs::write(path, formatted).is_ok() {
+            println!("{}", msg(FMT_DONE));
+        } else {
+            eprintln!(
+                "{}",
+                plain(&Diagnostic::new(Code::E0301).arg("file", path.as_str()))
+            );
+            return COMPILE_ERROR;
+        }
+    }
+    status
 }

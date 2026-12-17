@@ -315,3 +315,29 @@ Newest last. Each entry: context, decision, alternatives.
   catalogue for future "not available yet" features.
 - **Alternatives.** Python's three-argument `__exit__` (type, value,
   traceback) — two of those values do not exist in Sapp.
+
+## D024 — Tooling: formatter, language server, editor support, release
+
+- **Context.** Roadmap phases 5–6 (EP10).
+- **Decision.**
+  - **Formatter** (`sapp fmt`) works on tokens, not the tree, so comments,
+    digit systems, quote styles and line breaks inside brackets survive. It
+    writes keywords in their canonical spelling (as `keywords.toml` says),
+    indents by 4 spaces, keeps at most two blank lines, and uses PEP 8–like
+    spacing (`f(x=1)`, `a = b`, `s[1:2]`, `-x`). Tests check it is idempotent
+    and never changes the syntax tree, over every conformance file.
+  - **Language server** (`sapp lsp`): full-document sync, diagnostics from
+    the compiler (positions in UTF-16 as LSP requires), formatting, and hover
+    on keywords/built-ins. JSON is hand-written in `sapp_cli::json` because
+    `serde_json` is not an allowed dependency.
+  - **VS Code extension** (`editors/vscode`): the TextMate grammar is
+    generated from `keywords.toml` (keywords match with or without nukta)
+    and checked by a test; the client starts `sapp lsp`. It is not published.
+  - **Release**: version 0.1.0 in `Cargo.toml`; `.github/workflows/release.yml`
+    builds Linux/macOS/Windows archives into a *draft* release when a `v*`
+    tag is pushed. No tag has been pushed.
+  - **Not done, needs the maintainer** (see `docs/ROADMAP.md`): the
+    WebAssembly playground (needs `wasm-bindgen` or `unsafe` FFI outside
+    `sapp_vm`), a hosted docs site, the license, and publishing the release.
+- **Alternatives.** An AST-based formatter (loses comments); `tower-lsp` /
+  `lsp-server` crates (new dependencies).

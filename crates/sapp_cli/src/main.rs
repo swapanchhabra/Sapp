@@ -9,6 +9,9 @@
 #![allow(clippy::print_stdout, clippy::print_stderr)]
 
 mod commands;
+mod json;
+mod lsp;
+mod words;
 
 use std::process::ExitCode;
 

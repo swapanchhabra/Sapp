@@ -106,8 +106,8 @@ Before saying a task is done: build, all tests, clippy and fmt must pass.
 | 2 ✅ | Tree-walking interpreter (`sapp run`, REPL) | SPEC §5–6 conformance passes; examples run |
 | 3 ✅ | Bytecode compiler + VM + mark-and-sweep GC | full conformance passes on both engines; benchmarks recorded |
 | 4 ✅ | Modules, standard library (`ਗਣਿਤ`, files, time), `ਨਾਲ` | |
-| 5 | Formatter, language server, VS Code extension | |
-| 6 | Installers, WebAssembly playground, docs site, v0.1.0 release | |
+| 5 ✅ | Formatter, language server, VS Code extension | |
+| 6 🟡 | Installers, WebAssembly playground, docs site, v0.1.0 release | release workflow + guide done; playground, site, license, publishing pending |
 
 The work is executed in ten smaller **execution phases** (EP1–EP10), tracked in
 `docs/ROADMAP.md`. Update its status column when an EP is done.

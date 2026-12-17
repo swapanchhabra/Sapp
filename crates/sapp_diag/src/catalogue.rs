@@ -274,6 +274,11 @@ pub const TRACE_REPEATED: &str = "  [ਪਿਛਲੀ ਲਾਈਨ {n} ਵਾਰ 
 /// A traceback line for module-level code (🔎 REVIEW).
 pub const TRACE_FRAME_MODULE: &str = "  ਫ਼ਾਈਲ {file}, ਲਾਈਨ {line}";
 
+/// `sapp fmt --check`: a file is not formatted (🔎 REVIEW).
+pub const FMT_NEEDED: &str = "{file}: ਫਾਰਮੈਟ ਕਰਨ ਦੀ ਲੋੜ ਹੈ";
+/// `sapp fmt`: a file was rewritten (🔎 REVIEW).
+pub const FMT_DONE: &str = "{file}: ਫਾਰਮੈਟ ਕੀਤੀ";
+
 /// Help text of the `sapp` command (🔎 REVIEW wording).
 pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗਰਾਮਿੰਗ ਭਾਸ਼ਾ
 
@@ -283,6 +288,8 @@ pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗ
   sapp run --eval <ਫ਼ਾਈਲ>    ਰੁੱਖ-ਵਿਆਖਿਆਕਾਰ ਨਾਲ ਚਲਾਓ (ਹਵਾਲਾ ਇੰਜਣ)
   sapp tokens <ਫ਼ਾਈਲ.sapp>   ਸ਼ਬਦ-ਟੁਕੜੇ (tokens) ਵਿਖਾਓ
   sapp ast <ਫ਼ਾਈਲ.sapp>      ਵਾਕ-ਰੁੱਖ (syntax tree) ਵਿਖਾਓ
+  sapp fmt [--check] <ਫ਼ਾਈਲਾਂ> ਕੋਡ ਨੂੰ ਮਿਆਰੀ ਰੂਪ ਵਿੱਚ ਲਿਖੋ (formatter)
+  sapp lsp                  ਸੰਪਾਦਕਾਂ ਲਈ ਭਾਸ਼ਾ ਸਰਵਰ (language server)
   sapp repl                 ਗੱਲਬਾਤੀ ਢੰਗ
   sapp help                 ਇਹ ਮਦਦ
 

@@ -127,3 +127,74 @@ fn reads_input() {
     let out = child.wait_with_output().unwrap();
     assert_eq!(String::from_utf8_lossy(&out.stdout), "42\n");
 }
+
+#[test]
+fn language_server_round_trip() {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let mut child = Command::new(env!("CARGO_BIN_EXE_sapp"))
+        .arg("lsp")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut send = |body: &str| {
+        write!(stdin, "Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        stdin.flush().unwrap();
+    };
+    let mut recv = || -> String {
+        let mut len = 0;
+        loop {
+            let mut line = String::new();
+            stdout.read_line(&mut line).unwrap();
+            let line = line.trim_end();
+            if line.is_empty() {
+                break;
+            }
+            if let Some(v) = line.strip_prefix("Content-Length:") {
+                len = v.trim().parse().unwrap();
+            }
+        }
+        let mut body = vec![0; len];
+        stdout.read_exact(&mut body).unwrap();
+        String::from_utf8(body).unwrap()
+    };
+    send(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#);
+    assert!(recv().contains("documentFormattingProvider"));
+    send(r#"{"jsonrpc":"2.0","method":"initialized","params":{}}"#);
+    // ਜੇ ਕ > ੫ (missing colon) — the diagnostic must be E0102 at line 0.
+    send(
+        r#"{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///t.sapp","languageId":"sapp","version":1,"text":"ਜੇ ਕ > ੫\n    ਛੱਡੋ\n"}}}"#,
+    );
+    let diag = recv();
+    assert!(
+        diag.contains("publishDiagnostics") && diag.contains("E0102"),
+        "{diag}"
+    );
+    assert!(
+        diag.contains(r#""start":{"character":8,"line":0}"#),
+        "{diag}"
+    );
+    send(
+        r#"{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///t.sapp","version":2},"contentChanges":[{"text":"ਕ=੧\n"}]}}"#,
+    );
+    assert!(recv().contains(r#""diagnostics":[]"#));
+    send(
+        r#"{"jsonrpc":"2.0","id":2,"method":"textDocument/formatting","params":{"textDocument":{"uri":"file:///t.sapp"},"options":{"tabSize":4,"insertSpaces":true}}}"#,
+    );
+    assert!(recv().contains(r#""newText":"ਕ = ੧\n""#));
+    send(
+        r#"{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///t.sapp","version":3},"contentChanges":[{"text":"ਜੇ ਸੱਚ:\n    ਲਿਖੋ(੧)\n"}]}}"#,
+    );
+    recv();
+    send(
+        r#"{"jsonrpc":"2.0","id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///t.sapp"},"position":{"line":1,"character":6}}}"#,
+    );
+    let hover = recv();
+    assert!(hover.contains("print"), "{hover}");
+    send(r#"{"jsonrpc":"2.0","id":4,"method":"shutdown"}"#);
+    recv();
+    send(r#"{"jsonrpc":"2.0","method":"exit"}"#);
+    assert!(child.wait().unwrap().success());
+}

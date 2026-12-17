@@ -14,7 +14,8 @@ pub use source::{InvalidUtf8, SourceFile};
 pub mod lexer;
 pub mod token;
 
-pub use lexer::{lex, lex_str};
+pub use format::format_source;
+pub use lexer::{lex, lex_str, lex_with_comments};
 pub use token::{Op, Token, TokenKind};
 
 /// Formats tokens one per line as `line:column Kind payload`, the format of
@@ -35,6 +36,8 @@ pub fn dump_tokens(source: &SourceFile, tokens: &[Token]) -> String {
 pub mod ast;
 pub mod check;
 pub mod dump;
+pub mod format;
+pub mod grammar;
 pub mod parser;
 
 pub use dump::dump_module;

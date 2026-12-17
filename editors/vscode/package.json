@@ -1,0 +1,52 @@
+{
+  "name": "sapp",
+  "displayName": "ਸੱਪ (Sapp)",
+  "description": "Sapp — a Python-shaped programming language with Punjabi keywords: syntax highlighting, diagnostics, formatting and hover.",
+  "version": "0.1.0",
+  "publisher": "sapp-lang",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "sapp",
+        "aliases": [
+          "ਸੱਪ",
+          "Sapp"
+        ],
+        "extensions": [
+          ".sapp"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sapp",
+        "scopeName": "source.sapp",
+        "path": "./syntaxes/sapp.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Sapp",
+      "properties": {
+        "sapp.path": {
+          "type": "string",
+          "default": "sapp",
+          "description": "Path to the `sapp` executable (runs `sapp lsp`)."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

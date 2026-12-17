@@ -188,6 +188,40 @@ impl SourceFile {
         self.line_starts.partition_point(|&s| s <= orig).max(1)
     }
 
+    /// 0-based line and UTF-16 column of a normalized offset (editor
+    /// protocols such as LSP count columns this way).
+    pub fn utf16_position(&self, offset: usize) -> (usize, usize) {
+        let orig = self.to_original(offset);
+        let idx = self.line_starts.partition_point(|&s| s <= orig).max(1) - 1;
+        let start = self.line_starts.get(idx).copied().unwrap_or(0);
+        let col = self
+            .original
+            .get(start..orig)
+            .map(|t| t.encode_utf16().count())
+            .unwrap_or(0);
+        (idx, col)
+    }
+
+    /// Normalized offset of a 0-based line and UTF-16 column.
+    pub fn offset_of_utf16(&self, line: usize, col: usize) -> usize {
+        let start = self
+            .line_starts
+            .get(line)
+            .copied()
+            .unwrap_or(self.original.len());
+        let text = self.line_slice(line);
+        let mut units = 0;
+        let mut byte = text.len();
+        for (i, c) in text.char_indices() {
+            if units >= col {
+                byte = i;
+                break;
+            }
+            units += c.len_utf16();
+        }
+        self.to_normalized(start + byte)
+    }
+
     /// Number of lines.
     pub fn line_count(&self) -> usize {
         self.line_starts.len()
