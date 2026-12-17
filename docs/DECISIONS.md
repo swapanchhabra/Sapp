@@ -47,3 +47,40 @@ Newest last. Each entry: context, decision, alternatives.
 - **Context.** SPEC §9.5 leaves the license open (proposal: MIT OR Apache-2.0).
 - **Decision.** No `LICENSE` file or `license` field until the maintainer decides.
 - **Alternatives.** Adopt the proposal now (would pre-empt the decision).
+
+## D006 — Names from `keywords.toml` are NFC-normalized at build time
+
+- **Context.** Source text is NFC before lexing (SPEC §2.1). In NFC, the
+  Gurmukhi nukta letters (ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼) are *decomposed* — letter + U+0A3C —
+  because their precomposed forms are composition exclusions.
+- **Decision.** `build.rs` NFC-normalizes every name before generating tables,
+  so a precomposed spelling typed into `keywords.toml` still matches source.
+  Lookup functions take NFC input; nukta folding is then a plain removal of
+  U+0A3C.
+- **Alternatives.** Reject non-NFC entries (unhelpful: an editor may insert
+  precomposed letters that look identical).
+
+## D007 — Nukta folding applies to keywords only, not to built-in names
+
+- **Context.** SPEC §3.2 says folding applies to keywords "and only keywords",
+  and §3.1 says identifiers are not folded. But the comment in `keywords.toml`
+  gives `ਗਲਤੀ` / `ਗ਼ਲਤੀ` (an exception name, not a keyword) as an example.
+- **Decision.** Follow the spec text: built-in functions, types, exceptions and
+  special methods are matched exactly (`from_name`). **Open question for the
+  maintainer** — tracked in `docs/ROADMAP.md`.
+- **Alternatives.** Fold built-in names too (would need a spec change: a user
+  could then not define both `ਸਹਿਰ` and `ਸ਼ਹਿਰ` if one were built-in).
+
+## D008 — Extra build-time checks on `keywords.toml`
+
+- **Context.** CLAUDE.md asks for a build failure when two keywords collide
+  after folding. Other mistakes in the file would also only show up much later.
+- **Decision.** The build also fails when: an id is not lower snake_case or is
+  duplicated; a status is not `active`/`reserved`; a word is not
+  identifier-shaped (UAX #31); a phrase has more than two words or a word that
+  is neither a keyword nor a phrase component; a phrase component is unused;
+  a built-in name duplicates another or folds to a keyword (it could never be
+  used); a special method is not `__name__`; the exception tree does not have
+  exactly one root, has an unknown parent or a cycle; unknown fields appear.
+  All errors are reported at once.
+- **Alternatives.** Check only keyword collisions.

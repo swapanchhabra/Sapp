@@ -5,3 +5,5 @@
 //! (execution phase 2); no Gurmukhi keyword is written by hand here.
 
 #![forbid(unsafe_code)]
+
+pub mod keywords;
