@@ -1,0 +1,31 @@
+# GitHub Pages site (built by .github/workflows/pages.yml with Jekyll).
+# README.md becomes the home page; Markdown files under docs/ and the root
+# (SPEC, CHANGELOG) become pages, and links between them keep working.
+title: ਸੱਪ (Sapp)
+description: A Python-shaped programming language with Punjabi keywords, built in Rust
+theme: jekyll-theme-cayman
+lang: pa
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false
+titles_from_headings:
+  enabled: true
+  strip_title: false
+exclude:
+  - crates
+  - tests
+  - fuzz
+  - target
+  - scripts
+  - editors/vscode/node_modules
+  - Cargo.toml
+  - Cargo.lock
+  - clippy.toml
+  - rustfmt.toml
+  - rust-toolchain.toml
+  - CLAUDE.md

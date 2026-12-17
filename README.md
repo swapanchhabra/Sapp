@@ -42,6 +42,10 @@ Exit codes: `0` success, `1` uncaught run-time error, `2` compile-time error.
 
 ## Learn
 
+Website: <https://swapanchhabra.github.io/sapp/> (built from these docs by
+`.github/workflows/pages.yml`).
+
+
 - [`docs/guide.md`](docs/guide.md) — a short guide to the language (Punjabi, with English glosses)
 - [`SPEC.md`](SPEC.md) — the language specification
 - [`docs/builtins.md`](docs/builtins.md) — built-in functions, types, methods and modules
