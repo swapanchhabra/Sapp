@@ -20,7 +20,12 @@ pub fn builtins_markdown() -> String {
          matched with nukta folding (DECISIONS D007).\n\n## Functions\n\n| Sapp | id |\n|---|---|\n",
     );
     for b in Builtin::ALL {
-        s.push_str(&format!("| `{}`{} | {} |\n", b.canonical(), review(b.under_review()), b.id()));
+        s.push_str(&format!(
+            "| `{}`{} | {} |\n",
+            b.canonical(),
+            review(b.under_review()),
+            b.id()
+        ));
     }
     s.push_str("\n### Keyword arguments\n\n| Function | Argument |\n|---|---|\n");
     for &p in Parameter::ALL {
@@ -33,7 +38,12 @@ pub fn builtins_markdown() -> String {
     }
     s.push_str("\n## Types\n\n| Sapp | id |\n|---|---|\n");
     for t in BuiltinType::ALL {
-        s.push_str(&format!("| `{}`{} | {} |\n", t.canonical(), review(t.under_review()), t.id()));
+        s.push_str(&format!(
+            "| `{}`{} | {} |\n",
+            t.canonical(),
+            review(t.under_review()),
+            t.id()
+        ));
     }
     s.push_str("\n## Methods of built-in types\n\n| Type | Method | id |\n|---|---|---|\n");
     for m in Method::ALL {
@@ -50,7 +60,10 @@ pub fn builtins_markdown() -> String {
     }
     s.push_str("\n## Exceptions\n\n| Sapp | Parent | id |\n|---|---|---|\n");
     for e in BuiltinException::ALL {
-        let parent = e.parent().map(|p| format!("`{}`", p.canonical())).unwrap_or_default();
+        let parent = e
+            .parent()
+            .map(|p| format!("`{}`", p.canonical()))
+            .unwrap_or_default();
         s.push_str(&format!(
             "| `{}`{} | {parent} | {} |\n",
             e.canonical(),
@@ -60,7 +73,12 @@ pub fn builtins_markdown() -> String {
     }
     s.push_str("\n## Special methods\n\n| Sapp | id |\n|---|---|\n");
     for m in SpecialMethod::ALL {
-        s.push_str(&format!("| `{}`{} | {} |\n", m.canonical(), review(m.under_review()), m.id()));
+        s.push_str(&format!(
+            "| `{}`{} | {} |\n",
+            m.canonical(),
+            review(m.under_review()),
+            m.id()
+        ));
     }
     s.push_str("\n## Standard library\n\n| Module | Member |\n|---|---|\n");
     for m in ModuleMember::ALL {

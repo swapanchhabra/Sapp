@@ -904,7 +904,10 @@ fn emit_extra(
         let _ = writeln!(w, "    /// `{c}`\n    {v},");
     }
     let _ = writeln!(w, "}}\n\nimpl Parameter {{");
-    let _ = writeln!(w, "    /// Every parameter.\n    pub const ALL: &'static [Parameter] = &[");
+    let _ = writeln!(
+        w,
+        "    /// Every parameter.\n    pub const ALL: &'static [Parameter] = &["
+    );
     for (v, ..) in &params {
         let _ = writeln!(w, "        Parameter::{v},");
     }
