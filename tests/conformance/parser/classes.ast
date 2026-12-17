@@ -1,0 +1,6 @@
+1:1 class ਜਾਨਵਰ
+  2:5 def __ਸ਼ੁਰੂ__(ਆਪ, ਨਾਮ)
+    3:9 assign (. (name ਆਪ) ਨਾਮ) = (name ਨਾਮ)
+4:1 class ਕੁੱਤਾ((name ਜਾਨਵਰ))
+  5:5 def ਬੋਲੋ(ਆਪ)
+    6:9 return (call (. (call (name ਮੂਲ)) ਬੋਲੋ))

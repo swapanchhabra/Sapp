@@ -6,10 +6,19 @@
 fn conformance_suite() {
     let files = sapp_conformance::discover(&sapp_conformance::suite_dir());
     assert!(!files.is_empty(), "no conformance tests found");
-    let problems: Vec<String> = files
-        .iter()
-        .flat_map(|f| sapp_conformance::check(f))
-        .collect();
+    // Engines recurse; give them the same large stack the CLI uses.
+    let problems: Vec<String> = std::thread::Builder::new()
+        .stack_size(sapp_conformance::STACK_SIZE)
+        .spawn(move || {
+            files
+                .iter()
+                .flat_map(|f| sapp_conformance::check(f))
+                .collect::<Vec<_>>()
+        })
+        .expect("spawn test thread")
+        .join()
+        .expect("test thread panicked");
+    let files = sapp_conformance::discover(&sapp_conformance::suite_dir());
     if !problems.is_empty() {
         for p in &problems {
             eprintln!("{p}\n");

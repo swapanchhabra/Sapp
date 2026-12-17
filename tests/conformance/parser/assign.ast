@@ -1,0 +1,7 @@
+1:1 assign (name ਕ) = (int 1)
+2:1 assign (tuple (name ਕ) (name ਖ)) = (tuple (int 1) (int 2))
+3:1 assign (list (name ਕ) (name ਖ)) = (name ਸੂਚੀ)
+4:1 assign (tuple (name ਕ) (tuple (name ਖ) (name ਗ))) = (name ਜੋੜਾ)
+5:1 assign (. (name ਆਪ) ਨਾਮ) = (str "ਸ")
+6:1 assign ([] (name ਸ) (int 0)) = (int 5)
+7:1 assign (name ਕ) = (tuple (int 1))

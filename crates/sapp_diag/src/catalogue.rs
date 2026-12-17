@@ -46,6 +46,12 @@ pub enum Code {
     E0109,
     /// Feature not available yet.
     E0110,
+    /// Nesting too deep.
+    E0111,
+    /// Cannot read a file (command line).
+    E0301,
+    /// Unknown command (command line).
+    E0302,
     /// Name not found.
     R0201,
     /// Division by zero.
@@ -124,6 +130,9 @@ entries! {
     E0108, "ਇਸ ਨੂੰ ਮੁੱਲ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ", "cannot assign to this", [];
     E0109, "ਬੰਦ ਕਰਨ ਵਾਲੀ '{b}' ਗਾਇਬ ਹੈ", "the closing '{b}' is missing", ["b"];
     E0110, "'{feature}' ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ", "'{feature}' is not available yet", ["feature"];
+    E0111, "ਬਣਤਰ ਬਹੁਤ ਡੂੰਘੀ ਹੈ", "code is nested too deeply", [];
+    E0301, "'{file}' ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ", "cannot read file '{file}'", ["file"];
+    E0302, "ਅਣਜਾਣ ਹੁਕਮ '{cmd}'; 'sapp ਮਦਦ' ਵੇਖੋ", "unknown command '{cmd}'; see 'sapp help'", ["cmd"];
     R0201, "'{name}' ਨਾਮ ਨਹੀਂ ਮਿਲਿਆ", "name '{name}' not found", ["name"];
     R0202, "ਸਿਫ਼ਰ ਨਾਲ ਭਾਗ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ", "division by zero", [];
     R0203, "'{op}' {a} ਅਤੇ {b} ਵਿਚਕਾਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ", "'{op}' is not supported between {a} and {b}", ["op", "a", "b"];
@@ -165,6 +174,20 @@ impl Hint {
         }
     }
 }
+
+/// Help text of the `sapp` command (🔎 REVIEW wording).
+pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗਰਾਮਿੰਗ ਭਾਸ਼ਾ
+
+ਵਰਤੋਂ:
+  sapp run <ਫ਼ਾਈਲ.sapp>      ਪ੍ਰੋਗਰਾਮ ਚਲਾਓ
+  sapp <ਫ਼ਾਈਲ.sapp>          ਪ੍ਰੋਗਰਾਮ ਚਲਾਓ
+  sapp tokens <ਫ਼ਾਈਲ.sapp>   ਸ਼ਬਦ-ਟੁਕੜੇ (tokens) ਵਿਖਾਓ
+  sapp ast <ਫ਼ਾਈਲ.sapp>      ਵਾਕ-ਰੁੱਖ (syntax tree) ਵਿਖਾਓ
+  sapp repl                 ਗੱਲਬਾਤੀ ਢੰਗ
+  sapp help                 ਇਹ ਮਦਦ
+
+ਨਿਕਾਸ ਕੋਡ: 0 ਸਫਲ, 1 ਚੱਲਦੇ ਸਮੇਂ ਗਲਤੀ, 2 ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਗਲਤੀ
+";
 
 /// Fills `{name}` placeholders. A placeholder without an argument is kept
 /// as written, so a mistake shows up in output instead of panicking.

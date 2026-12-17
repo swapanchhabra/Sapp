@@ -1,0 +1,4 @@
+1:1 del (name ਕ)
+2:1 del (name ਕ) ([] (name ਸ) (int 0)) (. (name ਆਪ) ਗ)
+3:1 assert (cmp (name ਕ) > (int 0))
+4:1 assert (cmp (name ਕ) > (int 0)), (str "ਕ ਧਨਾਤਮਕ ਹੋਣਾ ਚਾਹੀਦਾ")

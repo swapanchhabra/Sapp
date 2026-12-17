@@ -384,6 +384,10 @@ Exit code: `0` success, `1` uncaught runtime error, `2` compile-time (lex/parse)
 
 ### 7.3 Initial catalogue (🔎 REVIEW the Punjabi wording)
 
+The complete, current list (including codes added during implementation) is
+`docs/errors.md`, generated from `crates/sapp_diag`.
+
+
 | Code | Punjabi message | English gloss |
 |---|---|---|
 | E0001 | ਅਣਪਛਾਤਾ ਅੱਖਰ '{c}' | unknown character |
@@ -399,12 +403,15 @@ Exit code: `0` success, `1` uncaught runtime error, `2` compile-time (lex/parse)
 | E0101 | ਇੱਥੇ '{tok}' ਦੀ ਉਮੀਦ ਨਹੀਂ ਸੀ | unexpected token |
 | E0102 | ਇੱਥੇ '{x}' ਦੀ ਉਮੀਦ ਸੀ | expected X |
 | E0104 | ਇੱਥੇ ਅੰਦਰ ਵੱਲ ਹਾਸ਼ੀਏ ਵਾਲਾ ਬਲਾਕ ਚਾਹੀਦਾ ਹੈ | expected indented block |
-| E0105 | 'ਮੋੜੋ' ਸਿਰਫ਼ ਕਾਰਜ ਦੇ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ | return outside function |
+| E0105 | '{kw}' ਸਿਰਫ਼ ਕਾਰਜ ਦੇ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ | return outside function |
 | E0106 | '{kw}' ਸਿਰਫ਼ ਚੱਕਰ ਦੇ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ | break/continue outside loop |
 | E0107 | '{w}' ਰਾਖਵਾਂ ਸ਼ਬਦ ਹੈ, ਇਸਨੂੰ ਨਾਮ ਵਜੋਂ ਨਹੀਂ ਵਰਤ ਸਕਦੇ | keyword used as a name |
 | E0108 | ਇਸ ਨੂੰ ਮੁੱਲ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ | invalid assignment target |
 | E0109 | ਬੰਦ ਕਰਨ ਵਾਲੀ '{b}' ਗਾਇਬ ਹੈ | unclosed bracket |
 | E0110 | '{feature}' ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ | feature not available yet |
+| E0111 | ਬਣਤਰ ਬਹੁਤ ਡੂੰਘੀ ਹੈ | nesting too deep (added in implementation, 🔎 REVIEW) |
+| E0301 | '{file}' ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ | cannot read file (command line, 🔎 REVIEW) |
+| E0302 | ਅਣਜਾਣ ਹੁਕਮ '{cmd}'; 'sapp ਮਦਦ' ਵੇਖੋ | unknown command (command line, 🔎 REVIEW) |
 | R0201 | '{name}' ਨਾਮ ਨਹੀਂ ਮਿਲਿਆ | name not found (ਨਾਮ_ਗਲਤੀ) |
 | R0202 | ਸਿਫ਼ਰ ਨਾਲ ਭਾਗ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ | division by zero |
 | R0203 | '{op}' {a} ਅਤੇ {b} ਵਿਚਕਾਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ | unsupported operand types |

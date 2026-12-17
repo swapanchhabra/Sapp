@@ -1,0 +1,3 @@
+1:1 assign (name ਜੋੜੋ) = (lambda (ਕ, ਖ) (+ (name ਕ) (name ਖ)))
+2:1 assign (name ਸਥਿਰ) = (lambda () (int 42))
+3:1 assign (name ਪਹਿਲਾਂ) = (lambda (ਕ, ਖ = (int 2)) (* (name ਕ) (name ਖ)))

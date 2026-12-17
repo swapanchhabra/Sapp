@@ -1,0 +1,5 @@
+1:1 for (name ਕ) in (name ਸ)
+  2:5 try
+    3:9 break
+  finally
+    5:9 continue

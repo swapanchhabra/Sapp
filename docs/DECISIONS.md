@@ -168,3 +168,35 @@ Newest last. Each entry: context, decision, alternatives.
   messages, end of line / indent / dedent / end of file are shown as
   `↵ ⇥ ⇤ ∎`. 🔎 REVIEW: Punjabi words for these may read better.
 - **Alternatives.** Rust `Debug` output (escapes Gurmukhi vowel signs).
+
+## D016 — Parser details the grammar leaves open
+
+- **Context.** SPEC §4 is an EBNF; some combinations need a rule.
+- **Decision.**
+  - Lambda parameters take defaults but no annotations: in `ਝੱਟ x: x` the `:`
+    ends the parameter list (Python does the same).
+  - Assignment is single (`a = b`), as in the grammar; `a = b = c` is E0101.
+  - A subscript is one expression or a slice; `ਸ[੦, ੧]` is E0102.
+  - Targets of `ਹਰ`, `ਮਿਟਾਓ` and `ਨਾਲ … ਵਜੋਂ` are parsed at `primary` level
+    (names, attributes, subscripts, parenthesized/bracketed target lists), so
+    that `ਵਿੱਚ` is not read as the `in` operator.
+  - A keyword where a name is expected (after `ਕਾਰਜ`, as a parameter, as an
+    operand) is E0107. Keywords that can legitimately follow an expression
+    (`ਨਹੀਂ ਤਾਂ`, `ਵਿੱਚ`, `ਅਤੇ` …) give E0101 instead. A reserved keyword in
+    any position is E0107.
+  - "Expected X" (E0102) points just after the previous token with an
+    `insert_here` hint, like the SPEC §7.1 example.
+  - In E0101 the token is quoted as the user wrote it (so `੨`, not `2`).
+- **Alternatives.** Python's grammar (chained assignment, tuple subscripts) —
+  left for a spec change.
+
+## D017 — `sapp` parses its own arguments; new codes E0111, E0301, E0302
+
+- **Context.** `clap` prints its own English errors, which breaks golden
+  rule 5. Deep nesting can overflow the stack (golden rule 4).
+- **Decision.** The CLI parses its few arguments by hand; usage text and
+  errors come from `sapp_diag` (`USAGE`, E0301 cannot read file, E0302 unknown
+  command). The parser limits nesting to 100 levels (E0111). Engines run on a
+  thread with a 256 MiB stack. Usage errors exit with code 2. All three new
+  codes are added to SPEC §7.3 marked 🔎 REVIEW.
+- **Alternatives.** `clap` with English errors; growing the stack without a limit.

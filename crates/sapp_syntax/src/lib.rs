@@ -32,3 +32,18 @@ pub fn dump_tokens(source: &SourceFile, tokens: &[Token]) -> String {
     }
     out
 }
+pub mod ast;
+pub mod check;
+pub mod dump;
+pub mod parser;
+
+pub use dump::dump_module;
+pub use parser::parse;
+
+/// Lexes, parses and checks a file: everything before running it.
+pub fn compile(source: &SourceFile) -> Result<ast::Module, Diagnostic> {
+    let tokens = lex(source)?;
+    let module = parse(source.text(), &tokens)?;
+    check::check(&module)?;
+    Ok(module)
+}

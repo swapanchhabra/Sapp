@@ -1,0 +1,7 @@
+1:1 assign (name x) = (cmp (int 0) < (name ਕ) <= (int 10))
+2:1 assign (name y) = (cmp (name ਕ) == (name ਖ) != (name ਗ))
+3:1 assign (name z) = (and (cmp (name ਕ) in (name ਸ)) (cmp (name ਖ) not_in (name ਸ)))
+4:1 assign (name w) = (cmp (name ਕ) is none)
+5:1 assign (name v) = (cmp (name ਕ) is_not none)
+6:1 assign (name u) = (cmp (name ਕ) > (int 1) >= (name ਖ))
+7:1 assign (name t) = (not (cmp (name ਕ) == (name ਖ)))

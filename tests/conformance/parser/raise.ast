@@ -1,0 +1,2 @@
+1:1 raise (name ਮੁੱਲ_ਗਲਤੀ)
+2:1 raise (call (name ਮੁੱਲ_ਗਲਤੀ) (str "ਗਲਤ"))

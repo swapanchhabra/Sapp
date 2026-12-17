@@ -1,0 +1,5 @@
+1:1 while (cmp (name ਕ) < (int 10))
+  2:5 augassign (name ਕ) += (int 1)
+  3:5 if (cmp (name ਕ) == (int 5))
+    4:9 break
+  5:5 continue

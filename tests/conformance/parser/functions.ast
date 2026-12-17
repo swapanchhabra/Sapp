@@ -1,0 +1,15 @@
+1:1 def ਖਾਲੀ_ਕਾਰਜ()
+  2:5 pass
+3:1 def ਜੋੜ_ਕਰੋ(ਕ: (name ਪੂਰਨ), ਖ: (name ਪੂਰਨ) = (int 0)) -> (name ਪੂਰਨ)
+  4:5 return (+ (name ਕ) (name ਖ))
+5:1 def ਦੋ()
+  6:5 return (tuple (int 1) (int 2))
+7:1 def ਕੁਝ_ਨਹੀਂ()
+  8:5 return
+9:1 def ਬਾਹਰੀ()
+  10:5 assign (name ਕ) = (int 0)
+  11:5 def ਅੰਦਰੂਨੀ()
+    12:9 nonlocal ਕ
+    13:9 global ਖ, ਗ
+    14:9 augassign (name ਕ) += (int 1)
+  15:5 return (name ਅੰਦਰੂਨੀ)

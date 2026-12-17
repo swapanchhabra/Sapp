@@ -1,0 +1,10 @@
+1:1 for (name ਨ) in (call (name ਲੜੀ) (int 5))
+  2:5 expr (call (name ਲਿਖੋ) (name ਨ))
+3:1 for (tuple (name ਕ) (name ਖ)) in (call (name ਜੋੜੀਆਂ) (name ਸ) (name ਤ))
+  4:5 pass
+5:1 for (tuple (name ਕ) (name ਖ)) in (name ਜੋੜੇ)
+  6:5 pass
+7:1 for (. (name ਆਪ) ਕ) in (name ਸ)
+  8:5 pass
+9:1 for (name ਕ) in (tuple (int 1) (int 2))
+  10:5 pass

@@ -1,0 +1,5 @@
+1:1 expr (call (name ਲਿਖੋ))
+2:1 expr (call (name ਲਿਖੋ) (int 1) (int 2))
+3:1 expr (call (name ਲਿਖੋ) (int 1) (kw ਵਿਚਕਾਰ (str "-")) (kw ਅੰਤ (str "")))
+4:1 expr (call (call (name f) (name x)) (name y))
+5:1 expr (. (call (. (name ਵਸਤੂ) ਢੰਗ) (int 1)) ਗੁਣ)

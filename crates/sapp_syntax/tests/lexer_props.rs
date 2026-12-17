@@ -65,3 +65,48 @@ proptest! {
         }
     }
 }
+
+fn program_like() -> impl Strategy<Value = String> {
+    let piece = prop_oneof![
+        Just("ਜੇ ".to_owned()),
+        Just("ਨਹੀਂ ਤਾਂ".to_owned()),
+        Just("ਹਰ ਕ ਵਿੱਚ ".to_owned()),
+        Just("ਕਾਰਜ f(".to_owned()),
+        Just("ਸ਼੍ਰੇਣੀ ਕ".to_owned()),
+        Just("ਕੋਸ਼ਿਸ਼:".to_owned()),
+        Just("ਫੜੋ ".to_owned()),
+        Just("ਮੋੜੋ ".to_owned()),
+        Just("ਝੱਟ ਕ: ".to_owned()),
+        Just("ਲਿਆਓ ".to_owned()),
+        Just("ਤੋਂ ".to_owned()),
+        Just(":\n    ".to_owned()),
+        Just("\n".to_owned()),
+        Just("    ".to_owned()),
+        "[-+*/%=<>()\\[\\]{},:.;]{1,2}",
+        "[ਕਖਗ]",
+        "[੦-੯]{1,2}",
+        Just("'ਲ'".to_owned()),
+        Just(" ".to_owned()),
+    ];
+    prop::collection::vec(piece, 0..40).prop_map(|v| v.concat())
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(3000))]
+
+    #[test]
+    fn parser_never_panics(s in program_like()) {
+        let file = SourceFile::new("p", &s);
+        match sapp_syntax::compile(&file) {
+            Ok(m) => { let _ = sapp_syntax::dump_module(&file, &m); }
+            Err(d) => { let _ = d.render(&file); }
+        }
+    }
+
+    #[test]
+    fn deep_nesting_is_an_error_not_a_crash(depth in 0usize..400, open in prop_oneof![Just("("), Just("["), Just("-"), Just("ਨਹੀਂ ")]) {
+        let close = match open { "(" => ")", "[" => "]", _ => "" };
+        let s = format!("x = {}੧{}\n", open.repeat(depth), close.repeat(depth));
+        let _ = sapp_syntax::compile(&SourceFile::new("p", &s));
+    }
+}

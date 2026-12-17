@@ -27,6 +27,9 @@ errors (exit code 1). Placeholders in braces are filled in per message.
 | E0108 | ਇਸ ਨੂੰ ਮੁੱਲ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ | cannot assign to this |
 | E0109 | ਬੰਦ ਕਰਨ ਵਾਲੀ '{b}' ਗਾਇਬ ਹੈ | the closing '{b}' is missing |
 | E0110 | '{feature}' ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ | '{feature}' is not available yet |
+| E0111 | ਬਣਤਰ ਬਹੁਤ ਡੂੰਘੀ ਹੈ | code is nested too deeply |
+| E0301 | '{file}' ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ | cannot read file '{file}' |
+| E0302 | ਅਣਜਾਣ ਹੁਕਮ '{cmd}'; 'sapp ਮਦਦ' ਵੇਖੋ | unknown command '{cmd}'; see 'sapp help' |
 | R0201 | '{name}' ਨਾਮ ਨਹੀਂ ਮਿਲਿਆ | name '{name}' not found |
 | R0202 | ਸਿਫ਼ਰ ਨਾਲ ਭਾਗ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ | division by zero |
 | R0203 | '{op}' {a} ਅਤੇ {b} ਵਿਚਕਾਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ | '{op}' is not supported between {a} and {b} |

@@ -1,0 +1,8 @@
+1:1 if (cmp (name ਕ) > (int 5))
+  2:5 expr (call (name ਲਿਖੋ) (str "ਵੱਡਾ"))
+elif (cmp (name ਕ) == (int 5))
+  4:5 expr (call (name ਲਿਖੋ) (str "ਬਰਾਬਰ"))
+elif (cmp (name ਕ) > (int 0))
+  6:5 pass
+else
+  8:5 expr (call (name ਲਿਖੋ) (str "ਛੋਟਾ"))

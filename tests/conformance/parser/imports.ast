@@ -1,0 +1,6 @@
+1:1 import ਗਣਿਤ
+2:1 import ਗਣਿਤ as ਗ, ਸਮਾਂ
+3:1 import ਪੈਕ.ਮੋਡ
+4:1 from ਗਣਿਤ import ਜੜ੍ਹ
+5:1 from ਗਣਿਤ import ਜੜ੍ਹ as ਜ, ਪਾਈ
+6:1 from ਪੈਕ.ਮੋਡ import ਕ, ਖ as ਗ

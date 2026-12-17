@@ -1,0 +1,2 @@
+1:1 assign (name x) = (if-exp (name ਸ਼ਰਤ) (name ਕ) (name ਖ))
+2:1 assign (name y) = (if-exp (name ਕ) (int 1) (if-exp (name ਖ) (int 2) (int 3)))

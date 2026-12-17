@@ -1,0 +1,16 @@
+1:1 expr (int 1)
+2:1 expr (float 3.14)
+3:1 expr (str "ਲਿਖਤ")
+4:1 expr (str "ਇੱਕਦੋ")
+5:1 expr true
+6:1 expr false
+7:1 expr none
+8:1 expr (list)
+9:1 expr (list (int 1) (int 2))
+10:1 expr (tuple)
+11:1 expr (tuple (int 1))
+12:1 expr (tuple (int 1) (int 2))
+13:1 expr (dict)
+14:1 expr (dict ((str "ਕ") (int 1)) ((str "ਖ") (int 2)))
+15:1 expr (set (int 1) (int 2) (int 3))
+16:1 expr (int 1)

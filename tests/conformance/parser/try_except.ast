@@ -1,0 +1,14 @@
+1:1 try
+  2:5 expr (call (name ਲਿਖੋ) (/ (int 1) (int 0)))
+3:1 except (name ਸਿਫ਼ਰ_ਭਾਗ_ਗਲਤੀ) as ਗ
+  4:5 expr (call (name ਲਿਖੋ) (name ਗ))
+5:1 except (name ਗਲਤੀ)
+  6:5 pass
+7:1 except
+  8:5 raise
+finally
+  10:5 expr (call (name ਲਿਖੋ) (str "ਅੰਤ"))
+11:1 try
+  12:5 pass
+finally
+  14:5 pass

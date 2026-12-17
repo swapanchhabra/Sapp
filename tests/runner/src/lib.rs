@@ -15,6 +15,9 @@ use sapp_diag::Diagnostic;
 use sapp_syntax::SourceFile;
 use std::path::{Path, PathBuf};
 
+/// Stack size for running programs (the CLI uses the same).
+pub const STACK_SIZE: usize = 256 * 1024 * 1024;
+
 /// Root of the conformance suite.
 pub fn suite_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../conformance")
@@ -75,9 +78,21 @@ pub fn tokens(path: &Path) -> Outcome {
     }
 }
 
+/// Parser stage (lex + parse + checks).
+pub fn ast(path: &Path) -> Outcome {
+    let src = match load(path) {
+        Ok(s) => s,
+        Err(e) => return Outcome::Err(e),
+    };
+    match sapp_syntax::compile(&src) {
+        Ok(m) => Outcome::Ok(sapp_syntax::dump_module(&src, &m)),
+        Err(d) => Outcome::Err(short(&src, &d)),
+    }
+}
+
 /// The furthest stage available, for `.err` files.
 pub fn diagnostics(path: &Path) -> String {
-    match tokens(path) {
+    match ast(path) {
         Outcome::Err(e) => e,
         Outcome::Ok(_) => String::new(),
     }
@@ -110,6 +125,12 @@ pub fn check(path: &Path) -> Vec<String> {
             Outcome::Ok(s) | Outcome::Err(s) => s,
         };
         compare("tokens", actual);
+    }
+    if path.with_extension("ast").exists() {
+        let actual = match ast(path) {
+            Outcome::Ok(s) | Outcome::Err(s) => s,
+        };
+        compare("ast", actual);
     }
     if path.with_extension("err").exists() {
         compare("err", diagnostics(path));

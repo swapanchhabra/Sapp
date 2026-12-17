@@ -1,0 +1,19 @@
+1:1 from ਗਣਿਤ import ਜੜ੍ਹ
+3:1 class ਗੋਲਾ
+  4:5 def __ਸ਼ੁਰੂ__(ਆਪ, ਅਰਧਵਿਆਸ: (name ਦਸ਼ਮਲਵ))
+    5:9 assign (. (name ਆਪ) ਅਰਧਵਿਆਸ) = (name ਅਰਧਵਿਆਸ)
+  7:5 def ਖੇਤਰ(ਆਪ) -> (name ਦਸ਼ਮਲਵ)
+    8:9 return (* (float 3.1416) (** (. (name ਆਪ) ਅਰਧਵਿਆਸ) (int 2)))
+10:1 def ਜਾਂਚ(ਗਿਣਤੀ: (name ਪੂਰਨ)) -> (name ਲਿਖਤ)
+  11:5 if (cmp (% (name ਗਿਣਤੀ) (int 2)) == (int 0))
+    12:9 return (str "ਜਿਸਤ")
+  else
+    14:9 return (str "ਟਾਂਕ")
+16:1 for (name ਨ) in (call (name ਲੜੀ) (int 5))
+  17:5 expr (call (name ਲਿਖੋ) (name ਨ) (call (name ਜਾਂਚ) (name ਨ)))
+19:1 try
+  20:5 expr (call (name ਲਿਖੋ) (/ (int 10) (int 0)))
+21:1 except (name ਸਿਫ਼ਰ_ਭਾਗ_ਗਲਤੀ) as ਗ
+  22:5 expr (call (name ਲਿਖੋ) (str "ਗਲਤੀ:") (name ਗ))
+finally
+  24:5 expr (call (name ਲਿਖੋ) (call (. (call (name ਗੋਲਾ) (float 2.0)) ਖੇਤਰ)))
