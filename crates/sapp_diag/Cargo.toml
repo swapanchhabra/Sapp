@@ -1,0 +1,12 @@
+[package]
+name = "sapp_diag"
+description = "Diagnostics for Sapp: stable codes, Punjabi messages and rendering."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

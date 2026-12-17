@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sapp_diag",
+    "crates/sapp_syntax",
+    "crates/sapp_eval",
+    "crates/sapp_vm",
+    "crates/sapp_cli",
+]
+# cargo-fuzz keeps its own workspace (it needs nightly and libfuzzer-sys).
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+publish = false
+repository = "https://github.com/swapanchhabra/sapp"
+# License: open question in SPEC.md §9 — not set until decided.
+
+[workspace.dependencies]
+sapp_diag = { path = "crates/sapp_diag" }
+sapp_syntax = { path = "crates/sapp_syntax" }
+sapp_eval = { path = "crates/sapp_eval" }
+sapp_vm = { path = "crates/sapp_vm" }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+
+# Golden rule 4 (no panics on user input), enforced by clippy.
+# Tests may use these; see clippy.toml.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+[profile.release]
+debug = 1

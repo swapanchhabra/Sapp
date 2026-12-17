@@ -1,0 +1,20 @@
+[package]
+name = "sapp_cli"
+description = "The `sapp` command-line tool."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "sapp"
+path = "src/main.rs"
+
+[dependencies]
+sapp_diag.workspace = true
+sapp_syntax.workspace = true
+sapp_eval.workspace = true
+sapp_vm.workspace = true
+
+[lints]
+workspace = true

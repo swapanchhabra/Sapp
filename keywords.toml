@@ -1,0 +1,519 @@
+# ਸੱਪ (Sapp) — keyword and built-in table
+# SINGLE SOURCE OF TRUTH. The lexer, parser, error messages, docs and the
+# VS Code grammar are all generated from / checked against this file.
+# Never hard-code a Gurmukhi keyword anywhere else in the codebase.
+#
+# status:  active   = part of the language in this version
+#          reserved = cannot be used as a name; feature comes later
+# review:  true     = proposed after the first review round, still needs Swapan's OK
+
+[meta]
+language = "Sapp"
+language_gurmukhi = "ਸੱਪ"
+spec_version = "0.1.0"
+source_normalization = "NFC"
+# Keywords are matched after NFC + removing the nukta (U+0A3C),
+# so ਗਲਤੀ and ਗ਼ਲਤੀ, ਖਾਲੀ and ਖ਼ਾਲੀ are the same keyword.
+# The formatter rewrites every keyword to its canonical spelling.
+keyword_nukta_folding = true
+
+# ---------------------------------------------------------------- keywords
+
+# Control flow
+[[keyword]]
+id = "if"
+canonical = "ਜੇ"
+roman = "je"
+meaning = "if"
+status = "active"
+
+[[keyword]]
+id = "else"
+canonical = "ਨਹੀਂ ਤਾਂ"        # phrase keyword (two words, matched as one token)
+roman = "nahin taan"
+meaning = "otherwise"
+status = "active"
+# `elif` has no keyword of its own: the parser reads `ਨਹੀਂ ਤਾਂ ਜੇ` (else + if) as elif.
+
+[[keyword]]
+id = "while"
+canonical = "ਜਦੋਂ ਤੱਕ"         # phrase keyword
+roman = "jadon tak"
+meaning = "as long as"
+status = "active"
+
+[[keyword]]
+id = "for"
+canonical = "ਹਰ"
+roman = "har"
+meaning = "each, every"
+status = "active"
+
+[[keyword]]
+id = "in"
+canonical = "ਵਿੱਚ"
+roman = "vich"
+meaning = "in"
+status = "active"
+
+[[keyword]]
+id = "not_in"
+canonical = "ਵਿੱਚ ਨਹੀਂ"        # phrase keyword, Punjabi word order
+roman = "vich nahin"
+meaning = "not in"
+status = "active"
+
+[[keyword]]
+id = "break"
+canonical = "ਰੁਕੋ"
+roman = "ruko"
+meaning = "stop"
+status = "active"
+
+[[keyword]]
+id = "continue"
+canonical = "ਅੱਗੇ"
+roman = "agge"
+meaning = "onward"
+status = "active"
+
+[[keyword]]
+id = "pass"
+canonical = "ਛੱਡੋ"
+roman = "chhaddo"
+meaning = "leave it"
+status = "active"
+
+# Functions, classes, modules
+[[keyword]]
+id = "def"
+canonical = "ਕਾਰਜ"
+roman = "kaaraj"
+meaning = "task, function"
+status = "active"
+
+[[keyword]]
+id = "return"
+canonical = "ਮੋੜੋ"
+roman = "moro"
+meaning = "give back"
+status = "active"
+
+[[keyword]]
+id = "lambda"
+canonical = "ਝੱਟ"
+roman = "jhatt"
+meaning = "quick"
+status = "active"
+
+[[keyword]]
+id = "class"
+canonical = "ਸ਼੍ਰੇਣੀ"
+roman = "shreni"
+meaning = "category"
+status = "active"
+
+[[keyword]]
+id = "import"
+canonical = "ਲਿਆਓ"
+roman = "liao"
+meaning = "bring"
+status = "active"
+
+[[keyword]]
+id = "from"
+canonical = "ਤੋਂ"
+roman = "ton"
+meaning = "from (postposition: `ਗਣਿਤ ਤੋਂ ਲਿਆਓ ਜੜ੍ਹ`)"
+status = "active"
+
+[[keyword]]
+id = "as"
+canonical = "ਵਜੋਂ"
+roman = "vajon"
+meaning = "as"
+status = "active"
+
+[[keyword]]
+id = "global"
+canonical = "ਸਾਂਝਾ"
+roman = "saanjha"
+meaning = "shared"
+status = "active"
+
+[[keyword]]
+id = "nonlocal"
+canonical = "ਬਾਹਰਲਾ"
+roman = "baharla"
+meaning = "outer"
+status = "active"
+
+[[keyword]]
+id = "del"
+canonical = "ਮਿਟਾਓ"
+roman = "mitao"
+meaning = "erase"
+status = "active"
+
+# Errors and resources
+[[keyword]]
+id = "try"
+canonical = "ਕੋਸ਼ਿਸ਼"
+roman = "koshish"
+meaning = "attempt"
+status = "active"
+
+[[keyword]]
+id = "except"
+canonical = "ਫੜੋ"
+roman = "pharo"
+meaning = "catch"
+status = "active"
+
+[[keyword]]
+id = "finally"
+canonical = "ਅਖੀਰ"
+roman = "akheer"
+meaning = "at the end"
+status = "active"
+
+[[keyword]]
+id = "raise"
+canonical = "ਸੁੱਟੋ"
+roman = "sutto"
+meaning = "throw"
+status = "active"
+
+[[keyword]]
+id = "assert"
+canonical = "ਯਕੀਨੀ"
+roman = "yakeeni"
+meaning = "make sure"
+status = "active"
+
+[[keyword]]
+id = "with"
+canonical = "ਨਾਲ"
+roman = "naal"
+meaning = "with"
+status = "active"
+
+# Values and operators
+[[keyword]]
+id = "true"
+canonical = "ਸੱਚ"
+roman = "sach"
+meaning = "true"
+status = "active"
+
+[[keyword]]
+id = "false"
+canonical = "ਝੂਠ"
+roman = "jhooth"
+meaning = "false"
+status = "active"
+
+[[keyword]]
+id = "none"
+canonical = "ਖਾਲੀ"
+roman = "khaali"
+meaning = "empty"
+status = "active"
+
+[[keyword]]
+id = "and"
+canonical = "ਅਤੇ"
+roman = "ate"
+meaning = "and"
+status = "active"
+
+[[keyword]]
+id = "or"
+canonical = "ਜਾਂ"
+roman = "jaan"
+meaning = "or"
+status = "active"
+
+[[keyword]]
+id = "not"
+canonical = "ਨਹੀਂ"
+roman = "nahin"
+meaning = "not"
+status = "active"
+
+[[keyword]]
+id = "is"
+canonical = "ਹੈ"
+roman = "hai"
+meaning = "is"
+status = "active"
+
+[[keyword]]
+id = "is_not"
+canonical = "ਹੈ ਨਹੀਂ"          # phrase keyword
+roman = "hai nahin"
+meaning = "is not"
+status = "active"
+
+# Reserved for later versions
+[[keyword]]
+id = "yield"
+canonical = "ਦਿਓ"
+roman = "dio"
+meaning = "give"
+status = "reserved"
+
+[[keyword]]
+id = "match"
+canonical = "ਮਿਲਾਓ"
+roman = "milao"
+meaning = "match"
+status = "reserved"
+
+[[keyword]]
+id = "case"
+canonical = "ਹਾਲਤ"
+roman = "haalat"
+meaning = "case, situation"
+status = "reserved"
+
+[[keyword]]
+id = "await"
+canonical = "ਉਡੀਕੋ"
+roman = "udeeko"
+meaning = "wait"
+status = "reserved"
+
+[[keyword]]
+id = "async"
+canonical = "ਅਸਮਕਾਲੀ"
+roman = "asamkaali"
+meaning = "asynchronous"
+status = "reserved"
+review = true
+
+# Words that only exist inside phrase keywords. They are reserved on their own,
+# so they can never be variable names; using one alone is error E0006.
+[phrase_components]
+words = ["ਤਾਂ", "ਤੱਕ", "ਜਦੋਂ"]
+
+# ---------------------------------------------------------------- built-in functions
+
+[[builtin]]
+id = "print"
+canonical = "ਲਿਖੋ"
+roman = "likho"
+note = "keyword args: ਵਿਚਕਾਰ (sep), ਅੰਤ (end)"
+
+[[builtin]]
+id = "input"
+canonical = "ਪੁੱਛੋ"
+roman = "puchho"
+
+[[builtin]]
+id = "len"
+canonical = "ਲੰਬਾਈ"
+roman = "lambai"
+
+[[builtin]]
+id = "range"
+canonical = "ਲੜੀ"
+roman = "larhi"
+
+[[builtin]]
+id = "type"
+canonical = "ਕਿਸਮ"
+roman = "kisam"
+
+[[builtin]]
+id = "sum"
+canonical = "ਜੋੜ"
+roman = "jorh"
+
+[[builtin]]
+id = "min"
+canonical = "ਘੱਟੋ_ਘੱਟ"
+roman = "ghatto_ghatt"
+
+[[builtin]]
+id = "max"
+canonical = "ਵੱਧੋ_ਵੱਧ"
+roman = "vaddho_vadd"
+
+[[builtin]]
+id = "sorted"
+canonical = "ਤਰਤੀਬ"
+roman = "tarteeb"
+
+[[builtin]]
+id = "open"
+canonical = "ਖੋਲ੍ਹੋ"
+roman = "kholho"
+
+[[builtin]]
+id = "super"
+canonical = "ਮੂਲ"
+roman = "mool"
+review = true
+
+[[builtin]]
+id = "isinstance"
+canonical = "ਕਿਸਮ_ਹੈ"
+roman = "kisam_hai"
+review = true
+
+[[builtin]]
+id = "enumerate"
+canonical = "ਨੰਬਰਵਾਰ"
+roman = "numbervaar"
+review = true
+
+[[builtin]]
+id = "zip"
+canonical = "ਜੋੜੀਆਂ"
+roman = "jorhiyan"
+review = true
+
+[[builtin]]
+id = "round"
+canonical = "ਗੋਲ"
+roman = "gol"
+review = true
+
+# ---------------------------------------------------------------- built-in types
+
+[[type]]
+id = "int"
+canonical = "ਪੂਰਨ"
+roman = "pooran"
+
+[[type]]
+id = "float"
+canonical = "ਦਸ਼ਮਲਵ"
+roman = "dashamlav"
+
+[[type]]
+id = "str"
+canonical = "ਲਿਖਤ"
+roman = "likhat"
+
+[[type]]
+id = "bool"
+canonical = "ਤਰਕ"
+roman = "tark"
+
+[[type]]
+id = "list"
+canonical = "ਸੂਚੀ"
+roman = "soochi"
+
+[[type]]
+id = "dict"
+canonical = "ਕੋਸ਼"
+roman = "kosh"
+
+[[type]]
+id = "set"
+canonical = "ਸਮੂਹ"
+roman = "samooh"
+
+[[type]]
+id = "tuple"
+canonical = "ਜੁੱਟ"
+roman = "jutt"
+
+# ---------------------------------------------------------------- exceptions
+# parent = id of the parent class; "error" is the root.
+
+[[exception]]
+id = "error"
+canonical = "ਗਲਤੀ"
+python = "Exception"
+
+[[exception]]
+id = "value_error"
+canonical = "ਮੁੱਲ_ਗਲਤੀ"
+python = "ValueError"
+parent = "error"
+
+[[exception]]
+id = "type_error"
+canonical = "ਕਿਸਮ_ਗਲਤੀ"
+python = "TypeError"
+parent = "error"
+
+[[exception]]
+id = "name_error"
+canonical = "ਨਾਮ_ਗਲਤੀ"
+python = "NameError"
+parent = "error"
+
+[[exception]]
+id = "index_error"
+canonical = "ਸੂਚਕ_ਗਲਤੀ"
+python = "IndexError"
+parent = "error"
+
+[[exception]]
+id = "key_error"
+canonical = "ਕੁੰਜੀ_ਗਲਤੀ"
+python = "KeyError"
+parent = "error"
+
+[[exception]]
+id = "zero_division_error"
+canonical = "ਸਿਫ਼ਰ_ਭਾਗ_ਗਲਤੀ"
+python = "ZeroDivisionError"
+parent = "error"
+
+[[exception]]
+id = "attribute_error"
+canonical = "ਗੁਣ_ਗਲਤੀ"
+python = "AttributeError"
+parent = "error"
+review = true
+
+[[exception]]
+id = "assertion_error"
+canonical = "ਯਕੀਨੀ_ਗਲਤੀ"
+python = "AssertionError"
+parent = "error"
+review = true
+
+[[exception]]
+id = "import_error"
+canonical = "ਲਿਆਓ_ਗਲਤੀ"
+python = "ImportError"
+parent = "error"
+review = true
+
+[[exception]]
+id = "file_error"
+canonical = "ਫ਼ਾਈਲ_ਗਲਤੀ"
+python = "OSError"
+parent = "error"
+review = true
+
+[[exception]]
+id = "recursion_error"
+canonical = "ਦੁਹਰਾਓ_ਗਲਤੀ"
+python = "RecursionError"
+parent = "error"
+review = true
+
+# ---------------------------------------------------------------- special method names
+# Dunder style marks them as special, like Python.
+
+[[special_method]]
+id = "init"
+canonical = "__ਸ਼ੁਰੂ__"
+roman = "shuru (start)"
+review = true
+
+[[special_method]]
+id = "str"
+canonical = "__ਲਿਖਤ__"
+roman = "likhat (text)"
+review = true
+
+# By convention (not a keyword): the first method parameter is named ਆਪ (aap, "self").

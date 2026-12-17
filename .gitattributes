@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Sapp sources and conformance expectations are compared byte for byte.
+# Never let git rewrite their line endings (some tests need \r\n on purpose).
+*.sapp   -text
+*.tokens -text
+*.ast    -text
+*.out    -text
+*.err    -text

@@ -1,0 +1,13 @@
+[package]
+name = "sapp_syntax"
+description = "Sapp front end: source map, normalizer, lexer, tokens, AST and parser."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+sapp_diag.workspace = true
+
+[lints]
+workspace = true
