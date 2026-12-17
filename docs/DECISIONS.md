@@ -133,3 +133,38 @@ Newest last. Each entry: context, decision, alternatives.
   `<file>:<line>:<column>: <code>: <Punjabi message>`
   (`Diagnostic::short`). The file name is the test's own file name.
 - **Alternatives.** Full renderings in `.err` (noisy, duplicates snapshot tests).
+
+## D014 — Lexer details the spec leaves open
+
+- **Context.** SPEC §2–3 leave some lexical corners unspecified.
+- **Decision.**
+  - A tab *inside* a line (not in leading whitespace) is ordinary whitespace.
+    A tab in the leading whitespace of a blank or comment-only line is ignored,
+    because such lines do not affect indentation (§2.3).
+  - A lone `\r` (not followed by `\n`) is E0001.
+  - `_` separators are allowed between digits in both parts of a float, like
+    in integers. E0009 (leading zero) applies to integers only and, as in
+    Python, not to all-zero literals such as `000`.
+  - `\r\n` inside a triple-quoted literal becomes `\n` in the value.
+  - A backslash before a line break inside a single-quoted literal is E0002;
+    inside a triple-quoted literal it is E0010.
+  - `\u{…}` must hold 1–6 hex digits naming a Unicode scalar value, else E0010.
+  - Unicode 15.1 put ZWJ/ZWNJ into XID_Continue; the lexer still treats them
+    as E0008 inside a name, as the spec requires.
+  - A closing bracket with nothing open is E0101; a closing bracket of the
+    wrong kind is E0109 naming the expected one. An unclosed bracket at end of
+    file is E0109 at the opening bracket.
+  - Invisible characters in messages are shown as `u{XXXX}`.
+- **Alternatives.** Python's exact choices where they differ (Python allows
+  `\` line continuation, which v0.1 does not have).
+
+## D015 — Token dump format
+
+- **Context.** `.tokens` files and `sapp tokens` need a stable text format.
+- **Decision.** One token per line: `line:column Kind payload`. Keywords print
+  their `id` and canonical spelling (`Keyword else ਨਹੀਂ ਤਾਂ`), so a keyword
+  rename shows up as a test change. Text payloads are quoted with only `"`,
+  `\`, line breaks, tabs and control characters escaped. In "unexpected token"
+  messages, end of line / indent / dedent / end of file are shown as
+  `↵ ⇥ ⇤ ∎`. 🔎 REVIEW: Punjabi words for these may read better.
+- **Alternatives.** Rust `Debug` output (escapes Gurmukhi vowel signs).

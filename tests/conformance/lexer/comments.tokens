@@ -1,0 +1,7 @@
+2:1 Name x
+2:3 Op =
+2:5 Int 1
+2:11 Newline
+4:1 Name y
+4:2 Newline
+5:1 Eof

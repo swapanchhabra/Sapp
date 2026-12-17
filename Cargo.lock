@@ -345,6 +345,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sapp_conformance"
+version = "0.0.0"
+dependencies = [
+ "sapp_diag",
+ "sapp_syntax",
+]
+
+[[package]]
 name = "sapp_diag"
 version = "0.0.0"
 dependencies = [

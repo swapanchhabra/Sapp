@@ -1,0 +1,20 @@
+1:1 Keyword for ਹਰ
+1:4 Name x
+1:6 Keyword in ਵਿੱਚ
+1:9 Name y
+1:10 Op :
+1:11 Newline
+2:1 Indent
+2:5 Keyword if ਜੇ
+2:7 Name x
+2:8 Op :
+2:9 Newline
+3:1 Indent
+3:9 Name ਲਿਖੋ
+3:11 Op (
+3:12 Name x
+3:13 Op )
+3:14 Newline
+3:14 Dedent
+3:14 Dedent
+3:14 Eof

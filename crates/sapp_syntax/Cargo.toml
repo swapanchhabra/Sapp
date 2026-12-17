@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 sapp_diag.workspace = true
+unicode-ident = "1.0.27"
 unicode-normalization = "0.1.26"
 unicode-segmentation = "1.14.0"
 

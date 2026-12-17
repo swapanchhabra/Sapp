@@ -11,3 +11,24 @@ pub mod source;
 
 pub use sapp_diag::{Diagnostic, Location, Span};
 pub use source::{InvalidUtf8, SourceFile};
+pub mod lexer;
+pub mod token;
+
+pub use lexer::{lex, lex_str};
+pub use token::{Op, Token, TokenKind};
+
+/// Formats tokens one per line as `line:column Kind payload`, the format of
+/// `.tokens` conformance files and `sapp tokens`.
+pub fn dump_tokens(source: &SourceFile, tokens: &[Token]) -> String {
+    let mut out = String::new();
+    for t in tokens {
+        let loc = source.location(t.span.start);
+        out.push_str(&format!(
+            "{}:{} {}\n",
+            loc.line,
+            loc.column,
+            t.kind.describe()
+        ));
+    }
+    out
+}

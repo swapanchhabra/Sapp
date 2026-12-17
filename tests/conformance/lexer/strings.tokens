@@ -1,0 +1,11 @@
+1:1 Str "ਇੱਕ"
+1:6 Str "ਦੋ"
+1:10 Str "a'b"
+1:17 Str "\n\t\\"
+1:26 Str "੍"
+1:36 Str "🐍"
+1:47 Newline
+2:1 Str "ਕਈ\nਲਾਈਨਾਂ"
+3:8 Str "x"
+3:15 Newline
+4:1 Eof

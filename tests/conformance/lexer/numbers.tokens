@@ -1,0 +1,15 @@
+1:1 Int 1000
+1:6 Int 1000
+1:12 Int 1000
+1:18 Float 3.14
+1:23 Float 3.14
+1:28 Int 0
+1:30 Int 0
+1:32 Float 0.5
+1:36 Int 000
+1:40 Int 00
+1:43 Int 1
+1:44 Op .
+1:45 Name x
+1:46 Newline
+2:1 Eof

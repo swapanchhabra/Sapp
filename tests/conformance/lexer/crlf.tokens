@@ -1,0 +1,11 @@
+1:1 Keyword if ਜੇ
+1:3 Name x
+1:4 Op :
+1:5 Newline
+2:1 Indent
+2:5 Name y
+2:6 Newline
+3:1 Dedent
+3:1 Name z
+3:2 Newline
+4:1 Eof

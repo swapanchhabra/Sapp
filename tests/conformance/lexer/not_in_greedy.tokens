@@ -1,0 +1,19 @@
+1:1 Name x
+1:3 Keyword not_in ਵਿੱਚ ਨਹੀਂ
+1:9 Name y
+1:10 Newline
+2:1 Name x
+2:3 Keyword in ਵਿੱਚ
+2:6 Op (
+2:7 Keyword not ਨਹੀਂ
+2:10 Name y
+2:11 Op )
+2:12 Newline
+3:1 Name x
+3:3 Keyword is_not ਹੈ ਨਹੀਂ
+3:8 Name y
+3:9 Newline
+4:1 Keyword not ਨਹੀਂ
+4:4 Name x
+4:5 Newline
+5:1 Eof
