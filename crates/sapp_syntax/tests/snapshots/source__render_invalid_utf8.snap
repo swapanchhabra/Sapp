@@ -1,0 +1,9 @@
+---
+source: crates/sapp_syntax/tests/source.rs
+expression: e.diagnostic.render(&e.file)
+---
+ਗਲਤੀ[E0007]: ਫ਼ਾਈਲ ਸਹੀ UTF-8 ਨਹੀਂ ਹੈ
+  --> a.sapp:2:5
+   |
+ 2 | y = �
+   |     ^

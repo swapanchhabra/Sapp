@@ -9,8 +9,8 @@ Each EP ends with build, tests, clippy and fmt passing, and a commit.
 |---|---|---|---|---|
 | **1** | 1 | Workspace setup (task 1): crates, CI on Linux/macOS/Windows, toolchain, lints, `DECISIONS.md` | `cargo build/test/clippy/fmt` pass on an empty workspace | ✅ done |
 | 2 | 1 | Keyword codegen (task 2): `build.rs` reads `keywords.toml`, generates keyword enum, canonical + nukta-folded tables, phrase table, reserved set; collision check | unit tests for every keyword and nukta variant | ✅ done |
-| 3 | 1 | Source map + normalizer (task 3) and diagnostics crate (task 4): UTF-8/E0007, BOM, NFC, offset→line/grapheme column, full §7.3 catalogue, §7.1 renderer, generated `docs/errors.md` | renderer snapshot tests; errors.md in sync | ⏳ next |
-| 4 | 1 | Lexer (task 5) + conformance runner (`tests/runner`) with `.tokens` / `.err` | every lexical rule and E00xx has a conformance test | |
+| 3 | 1 | Source map + normalizer (task 3) and diagnostics crate (task 4): UTF-8/E0007, BOM, NFC, offset→line/grapheme column, full §7.3 catalogue, §7.1 renderer, generated `docs/errors.md` | renderer snapshot tests; errors.md in sync | ✅ done |
+| 4 | 1 | Lexer (task 5) + conformance runner (`tests/runner`) with `.tokens` / `.err` | every lexical rule and E00xx has a conformance test | ⏳ next |
 | 5 | 1 | AST (task 6), parser (task 7), semantic pre-checks (task 8), CLI `tokens`/`ast` (task 9), fuzzing + property tests (task 10) | **Roadmap phase 1 complete**: SPEC §3–4 parse, every E0xxx tested, fuzzers 10 min clean | |
 | 6 | 2 | Interpreter core: values, ਪੂਰਨ (bigint), ਦਸ਼ਮਲਵ, ਲਿਖਤ (grapheme semantics), containers, operators, control flow, scopes, functions/closures, `sapp run` | `.out` tests for §5.1–5.7, §5.10 | |
 | 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | |

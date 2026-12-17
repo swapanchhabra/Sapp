@@ -1,0 +1,6 @@
+---
+source: crates/sapp_syntax/tests/source.rs
+expression: "Diagnostic::new(Code::E0007).render(&f)"
+---
+ਗਲਤੀ[E0007]: ਫ਼ਾਈਲ ਸਹੀ UTF-8 ਨਹੀਂ ਹੈ
+  --> a.sapp

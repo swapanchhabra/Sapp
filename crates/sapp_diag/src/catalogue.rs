@@ -1,0 +1,250 @@
+//! The diagnostic catalogue: every stable code with its Punjabi message
+//! template and English gloss (SPEC §7.3).
+//!
+//! Templates use `{name}` placeholders filled from [`crate::Diagnostic`]
+//! arguments. Keywords are never written into a template: where a message
+//! names a keyword, it is passed in as an argument (golden rule 2).
+
+/// A stable diagnostic code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Code {
+    /// Unknown character.
+    E0001,
+    /// Unterminated string.
+    E0002,
+    /// Tab in indentation.
+    E0003,
+    /// Inconsistent dedent.
+    E0004,
+    /// Mixed digit systems.
+    E0005,
+    /// Lone phrase component.
+    E0006,
+    /// Invalid UTF-8.
+    E0007,
+    /// ZWJ/ZWNJ in identifier.
+    E0008,
+    /// Leading zero.
+    E0009,
+    /// Unknown escape.
+    E0010,
+    /// Unexpected token.
+    E0101,
+    /// Expected X.
+    E0102,
+    /// Expected indented block.
+    E0104,
+    /// Return outside function.
+    E0105,
+    /// Break/continue outside loop.
+    E0106,
+    /// Keyword used as a name.
+    E0107,
+    /// Invalid assignment target.
+    E0108,
+    /// Unclosed bracket.
+    E0109,
+    /// Feature not available yet.
+    E0110,
+    /// Name not found.
+    R0201,
+    /// Division by zero.
+    R0202,
+    /// Unsupported operand types.
+    R0203,
+    /// Index out of range.
+    R0204,
+    /// Key not found.
+    R0205,
+    /// Missing attribute.
+    R0206,
+    /// Wrong argument count.
+    R0207,
+    /// Recursion too deep.
+    R0208,
+    /// Not iterable.
+    R0209,
+    /// Invalid number conversion.
+    R0210,
+}
+
+/// One catalogue entry.
+#[derive(Debug, Clone, Copy)]
+pub struct Entry {
+    /// The code.
+    pub code: Code,
+    /// Punjabi message template.
+    pub punjabi: &'static str,
+    /// English gloss (documentation only).
+    pub english: &'static str,
+    /// Placeholder names used by the template, in order of appearance.
+    pub params: &'static [&'static str],
+}
+
+macro_rules! entries {
+    ($( $code:ident, $pa:literal, $en:literal, [$($p:literal),*] ;)*) => {
+        /// Every catalogue entry, in code order.
+        pub const ENTRIES: &[Entry] = &[
+            $( Entry { code: Code::$code, punjabi: $pa, english: $en, params: &[$($p),*] }, )*
+        ];
+        impl Code {
+            /// Every code, in order.
+            pub const ALL: &'static [Code] = &[$(Code::$code),*];
+            /// The code as written in messages, e.g. `"E0101"`.
+            pub const fn as_str(self) -> &'static str {
+                match self { $(Code::$code => stringify!($code),)* }
+            }
+            /// The catalogue entry.
+            pub const fn entry(self) -> Entry {
+                match self {
+                    $(Code::$code => Entry { code: Code::$code, punjabi: $pa, english: $en, params: &[$($p),*] },)*
+                }
+            }
+        }
+    };
+}
+
+entries! {
+    E0001, "ਅਣਪਛਾਤਾ ਅੱਖਰ '{c}'", "unknown character '{c}'", ["c"];
+    E0002, "ਲਿਖਤ ਬੰਦ ਨਹੀਂ ਹੋਈ — ਆਖਰੀ {q} ਗਾਇਬ ਹੈ", "unterminated string — the closing {q} is missing", ["q"];
+    E0003, "ਹਾਸ਼ੀਏ ਵਿੱਚ ਟੈਬ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ, ਖਾਲੀ ਥਾਂਵਾਂ ਵਰਤੋ", "tab in indentation; use spaces", [];
+    E0004, "ਹਾਸ਼ੀਆ ਕਿਸੇ ਪਿਛਲੇ ਪੱਧਰ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ", "dedent does not match any outer indentation level", [];
+    E0005, "ਇੱਕ ਗਿਣਤੀ ਵਿੱਚ ਗੁਰਮੁਖੀ ਅਤੇ ਅੰਗਰੇਜ਼ੀ ਅੰਕ ਨਹੀਂ ਮਿਲਾ ਸਕਦੇ", "a number cannot mix Gurmukhi and ASCII digits", [];
+    E0006, "'{w}' ਇਕੱਲਾ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ; ਕੀ ਤੁਹਾਡਾ ਮਤਲਬ '{phrase}' ਸੀ?", "'{w}' cannot be used alone; did you mean '{phrase}'?", ["w", "phrase"];
+    E0007, "ਫ਼ਾਈਲ ਸਹੀ UTF-8 ਨਹੀਂ ਹੈ", "the file is not valid UTF-8", [];
+    E0008, "ਨਾਮ ਵਿੱਚ ਅਦਿੱਖ ਜੋੜਨ ਵਾਲਾ ਅੱਖਰ ਹੈ", "invisible joiner (ZWJ/ZWNJ) in a name", [];
+    E0009, "ਗਿਣਤੀ ਸਿਫ਼ਰ ਨਾਲ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਦੀ", "a number cannot start with zero", [];
+    E0010, "ਅਣਜਾਣ ਬਚਾਓ-ਕ੍ਰਮ '\\{c}'", "unknown escape sequence '\\{c}'", ["c"];
+    E0101, "ਇੱਥੇ '{tok}' ਦੀ ਉਮੀਦ ਨਹੀਂ ਸੀ", "unexpected '{tok}' here", ["tok"];
+    E0102, "ਇੱਥੇ '{x}' ਦੀ ਉਮੀਦ ਸੀ", "expected '{x}' here", ["x"];
+    E0104, "ਇੱਥੇ ਅੰਦਰ ਵੱਲ ਹਾਸ਼ੀਏ ਵਾਲਾ ਬਲਾਕ ਚਾਹੀਦਾ ਹੈ", "expected an indented block here", [];
+    E0105, "'{kw}' ਸਿਰਫ਼ ਕਾਰਜ ਦੇ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ", "'{kw}' (return) can only be used inside a function", ["kw"];
+    E0106, "'{kw}' ਸਿਰਫ਼ ਚੱਕਰ ਦੇ ਅੰਦਰ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ", "'{kw}' (break/continue) can only be used inside a loop", ["kw"];
+    E0107, "'{w}' ਰਾਖਵਾਂ ਸ਼ਬਦ ਹੈ, ਇਸਨੂੰ ਨਾਮ ਵਜੋਂ ਨਹੀਂ ਵਰਤ ਸਕਦੇ", "'{w}' is a reserved word and cannot be used as a name", ["w"];
+    E0108, "ਇਸ ਨੂੰ ਮੁੱਲ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ", "cannot assign to this", [];
+    E0109, "ਬੰਦ ਕਰਨ ਵਾਲੀ '{b}' ਗਾਇਬ ਹੈ", "the closing '{b}' is missing", ["b"];
+    E0110, "'{feature}' ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ", "'{feature}' is not available yet", ["feature"];
+    R0201, "'{name}' ਨਾਮ ਨਹੀਂ ਮਿਲਿਆ", "name '{name}' not found", ["name"];
+    R0202, "ਸਿਫ਼ਰ ਨਾਲ ਭਾਗ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ", "division by zero", [];
+    R0203, "'{op}' {a} ਅਤੇ {b} ਵਿਚਕਾਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ", "'{op}' is not supported between {a} and {b}", ["op", "a", "b"];
+    R0204, "ਸੂਚਕ {i} ਸੀਮਾ ਤੋਂ ਬਾਹਰ ਹੈ", "index {i} out of range", ["i"];
+    R0205, "ਕੁੰਜੀ {k} ਨਹੀਂ ਮਿਲੀ", "key {k} not found", ["k"];
+    R0206, "{type} ਕੋਲ '{attr}' ਗੁਣ ਨਹੀਂ ਹੈ", "{type} has no attribute '{attr}'", ["type", "attr"];
+    R0207, "'{f}' ਨੂੰ {n} ਮੁੱਲ ਚਾਹੀਦੇ ਸਨ, {m} ਮਿਲੇ", "'{f}' takes {n} arguments, got {m}", ["f", "n", "m"];
+    R0208, "ਕਾਰਜ ਬਹੁਤ ਡੂੰਘਾਈ ਤੱਕ ਆਪਣੇ ਆਪ ਨੂੰ ਬੁਲਾ ਰਿਹਾ ਹੈ", "recursion too deep", [];
+    R0209, "{type} ਉੱਤੇ ਚੱਕਰ ਨਹੀਂ ਚਲਾਇਆ ਜਾ ਸਕਦਾ", "{type} is not iterable", ["type"];
+    R0210, "'{text}' ਨੂੰ ਗਿਣਤੀ ਵਿੱਚ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ", "'{text}' cannot be converted to a number", ["text"];
+}
+
+/// A short note attached under the caret of a diagnostic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Hint {
+    /// Put the missing token here.
+    InsertHere,
+    /// The bracket that was opened here.
+    OpenedHere,
+}
+
+impl Hint {
+    /// Every hint.
+    pub const ALL: &'static [Hint] = &[Hint::InsertHere, Hint::OpenedHere];
+
+    /// Punjabi template, English gloss and placeholders.
+    pub const fn entry(self) -> (&'static str, &'static str, &'static [&'static str]) {
+        match self {
+            Hint::InsertHere => ("ਇੱਥੇ '{x}' ਲਗਾਓ", "put '{x}' here", &["x"]),
+            Hint::OpenedHere => ("'{b}' ਇੱਥੇ ਖੁੱਲ੍ਹੀ ਸੀ", "'{b}' was opened here", &["b"]),
+        }
+    }
+
+    /// Stable name used in documentation.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Hint::InsertHere => "insert_here",
+            Hint::OpenedHere => "opened_here",
+        }
+    }
+}
+
+/// Fills `{name}` placeholders. A placeholder without an argument is kept
+/// as written, so a mistake shows up in output instead of panicking.
+pub fn fill(template: &str, args: &[(&'static str, String)]) -> String {
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        let (before, after) = rest.split_at(open);
+        out.push_str(before);
+        let name_end = after
+            .char_indices()
+            .skip(1)
+            .find(|&(_, c)| !(c.is_ascii_lowercase() || c == '_'));
+        match name_end {
+            Some((i, '}')) if i > 1 => {
+                let name = after.get(1..i).unwrap_or_default();
+                match args.iter().find(|(n, _)| *n == name) {
+                    Some((_, value)) => out.push_str(value),
+                    None => out.push_str(after.get(..=i).unwrap_or_default()),
+                }
+                rest = after.get(i + 1..).unwrap_or_default();
+            }
+            _ => {
+                out.push('{');
+                rest = after.get(1..).unwrap_or_default();
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Placeholder names that appear in a template, in order.
+pub fn placeholders(template: &str) -> Vec<&str> {
+    let mut found = Vec::new();
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        let after = rest.get(open + 1..).unwrap_or_default();
+        let len = after
+            .find(|c: char| !(c.is_ascii_lowercase() || c == '_'))
+            .unwrap_or(after.len());
+        if len > 0 && after.get(len..).is_some_and(|r| r.starts_with('}')) {
+            found.push(after.get(..len).unwrap_or_default());
+        }
+        rest = after;
+    }
+    found
+}
+
+/// Renders the catalogue as Markdown (`docs/errors.md`).
+pub fn errors_markdown() -> String {
+    let mut s = String::from(
+        "# Sapp diagnostics\n\n\
+         <!-- Generated from crates/sapp_diag/src/catalogue.rs. Do not edit by hand.\n     \
+         Regenerate with: SAPP_BLESS=1 cargo test -p sapp_diag -->\n\n\
+         Codes `E0xxx` are compile-time errors (exit code 2), `R0xxx` are run-time\n\
+         errors (exit code 1). Placeholders in braces are filled in per message.\n\n\
+         | Code | Punjabi | English |\n|---|---|---|\n",
+    );
+    for e in ENTRIES {
+        s.push_str(&format!(
+            "| {} | {} | {} |\n",
+            e.code.as_str(),
+            md_cell(e.punjabi),
+            md_cell(e.english)
+        ));
+    }
+    s.push_str("\n## Hints\n\nShort notes printed under the `^` marker.\n\n| Hint | Punjabi | English |\n|---|---|---|\n");
+    for h in Hint::ALL {
+        let (pa, en, _) = h.entry();
+        s.push_str(&format!(
+            "| `{}` | {} | {} |\n",
+            h.as_str(),
+            md_cell(pa),
+            md_cell(en)
+        ));
+    }
+    s
+}
+
+fn md_cell(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('|', "\\|")
+}

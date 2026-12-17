@@ -1,0 +1,9 @@
+---
+source: crates/sapp_syntax/tests/source.rs
+expression: d.render(&f)
+---
+ਗਲਤੀ[R0201]: 'ਸ਼ਹਿਰ' ਨਾਮ ਨਹੀਂ ਮਿਲਿਆ
+   --> a.sapp:10:5
+    |
+ 10 | ਕ = ਸ਼ਹਿਰ + ੧੦
+    |     ^^^

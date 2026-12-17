@@ -86,3 +86,50 @@ Newest last. Each entry: context, decision, alternatives.
   exactly one root, has an unknown parent or a cycle; unknown fields appear.
   All errors are reported at once.
 - **Alternatives.** Check only keyword collisions.
+
+## D009 — Source map works per grapheme cluster
+
+- **Context.** Diagnostics must point into the original file (SPEC §2.1), but
+  the lexer reads NFC text, and NFC can change byte lengths.
+- **Decision.** The normalizer NFC-normalizes each grapheme cluster on its own
+  and records only clusters that changed. Offsets outside changed regions map
+  exactly; an offset inside a changed cluster maps to the cluster's start (its
+  column is the same anyway). The result is checked against whole-file NFC;
+  if they ever differ the map falls back to whole lines, which is always exact.
+  Pure-NFC files (the common case) pay one quick-check pass and nothing else.
+- **Alternatives.** A per-byte offset table (large); normalizing whole lines
+  only (an error inside a changed line would point at the line start).
+
+## D010 — Diagnostic templates never contain keywords
+
+- **Context.** SPEC §7.3 writes E0105 as `'ਮੋੜੋ' ਸਿਰਫ਼ …`, which would hard-code
+  a keyword in the catalogue (golden rule 2).
+- **Decision.** E0105 takes a `{kw}` argument like E0106; the caller passes
+  `Keyword::Return.canonical()`. The rendered text is identical to the spec.
+- **Alternatives.** Keep the literal (would break silently if the keyword is renamed).
+
+## D011 — Hints are catalogued too
+
+- **Context.** SPEC §7.1 shows a note under the caret (`ਇੱਥੇ ':' ਲਗਾਓ`), but the
+  catalogue in §7.3 lists only main messages. Golden rule 5 wants every
+  user-facing string in the catalogue.
+- **Decision.** `sapp_diag::Hint` holds catalogued notes with stable names
+  (`insert_here`, `opened_here`); `docs/errors.md` lists them.
+- **Alternatives.** Free-text labels.
+
+## D012 — The §7.1 example uses E0102
+
+- **Context.** The example in SPEC §7.1 is headed `E0101` but shows E0102's
+  message ("expected ':' here").
+- **Decision.** Treat it as a typo: a missing token is E0102. The snapshot test
+  for the renderer uses E0102 with the same text and layout.
+- **Alternatives.** None sensible.
+
+## D013 — `.err` conformance files use a one-line form
+
+- **Context.** The full §7.1 rendering is tested by snapshot tests; conformance
+  files should be short and stable.
+- **Decision.** A `.err` file holds one line per diagnostic:
+  `<file>:<line>:<column>: <code>: <Punjabi message>`
+  (`Diagnostic::short`). The file name is the test's own file name.
+- **Alternatives.** Full renderings in `.err` (noisy, duplicates snapshot tests).

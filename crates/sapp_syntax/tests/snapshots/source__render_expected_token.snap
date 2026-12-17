@@ -1,0 +1,9 @@
+---
+source: crates/sapp_syntax/tests/source.rs
+expression: d.render(&f)
+---
+ਗਲਤੀ[E0102]: ਇੱਥੇ ':' ਦੀ ਉਮੀਦ ਸੀ
+  --> ਉਦਾਹਰਨ.sapp:3:10
+   |
+ 3 | ਜੇ ਗਿਣਤੀ > ੫
+   |          ^ ਇੱਥੇ ':' ਲਗਾਓ

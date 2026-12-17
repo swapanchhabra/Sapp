@@ -1,0 +1,9 @@
+---
+source: crates/sapp_syntax/tests/source.rs
+expression: d.render(&f)
+---
+ਗਲਤੀ[E0001]: ਅਣਪਛਾਤਾ ਅੱਖਰ '?'
+  --> a.sapp:1:5
+   |
+ 1 | ਸ਼ਹਿਰ ? x
+   |     ^
