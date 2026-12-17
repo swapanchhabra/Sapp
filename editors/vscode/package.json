@@ -4,6 +4,7 @@
   "description": "Sapp — a Python-shaped programming language with Punjabi keywords: syntax highlighting, diagnostics, formatting and hover.",
   "version": "0.1.0",
   "publisher": "sapp-lang",
+  "license": "(MIT OR Apache-2.0)",
   "engines": {
     "vscode": "^1.85.0"
   },

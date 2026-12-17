@@ -68,3 +68,10 @@ cargo +nightly fuzz run parser          # fuzzing (in fuzz/)
 - [`keywords.toml`](keywords.toml) — the single source of truth for every Gurmukhi name
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — design decisions log
 - [`CHANGELOG.md`](CHANGELOG.md)
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT), at your option. Unless you explicitly state
+otherwise, any contribution you submit for inclusion in this project shall be
+dual licensed as above, without any additional terms or conditions.

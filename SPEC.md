@@ -455,7 +455,7 @@ The complete, current list (including codes added during implementation) is
 2. Formatted-text syntax for v0.2.
 3. Gurmukhi digits in output: default or opt-in?
 4. Collation (Punjabi dictionary order) in the standard library.
-5. License for the project (proposal: MIT OR Apache-2.0, the Rust convention).
+5. ~~License for the project~~ — decided: MIT OR Apache-2.0.
 
 ---
 

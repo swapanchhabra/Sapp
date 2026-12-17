@@ -36,7 +36,7 @@ jobs:
         run: |
           name=sapp-${GITHUB_REF_NAME}-${{ matrix.target }}
           mkdir "$name"
-          cp target/${{ matrix.target }}/release/sapp README.md "$name"/
+          cp target/${{ matrix.target }}/release/sapp README.md LICENSE-MIT LICENSE-APACHE "$name"/
           tar czf "$name.tar.gz" "$name"
       - name: Package (windows)
         if: matrix.archive == 'zip'
@@ -44,7 +44,7 @@ jobs:
         run: |
           $name = "sapp-$env:GITHUB_REF_NAME-${{ matrix.target }}"
           New-Item -ItemType Directory $name | Out-Null
-          Copy-Item target/${{ matrix.target }}/release/sapp.exe, README.md $name
+          Copy-Item target/${{ matrix.target }}/release/sapp.exe, README.md, LICENSE-MIT, LICENSE-APACHE $name
           Compress-Archive -Path $name -DestinationPath "$name.zip"
       - uses: actions/upload-artifact@v4
         with:

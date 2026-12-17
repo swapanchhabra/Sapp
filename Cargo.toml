@@ -16,7 +16,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 repository = "https://github.com/swapanchhabra/sapp"
-# License: open question in SPEC.md §9 — not set until decided.
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 sapp_diag = { path = "crates/sapp_diag" }

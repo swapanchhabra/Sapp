@@ -42,11 +42,14 @@ Newest last. Each entry: context, decision, alternatives.
 - **Alternatives.** A feature flag in the main workspace (pulls nightly-only
   dependencies into ordinary builds).
 
-## D005 — No license field yet
+## D005 — License: MIT OR Apache-2.0
 
-- **Context.** SPEC §9.5 leaves the license open (proposal: MIT OR Apache-2.0).
-- **Decision.** No `LICENSE` file or `license` field until the maintainer decides.
-- **Alternatives.** Adopt the proposal now (would pre-empt the decision).
+- **Context.** SPEC §9.5 left the license open (proposal: MIT OR Apache-2.0).
+- **Decision.** The maintainer chose the proposal: dual MIT / Apache-2.0, the
+  Rust convention (`LICENSE-MIT`, `LICENSE-APACHE`, `license` in every
+  crate and in the VS Code extension). The copyright line names "The Sapp
+  contributors".
+- **Alternatives.** None pending (initially there was no license until decided).
 
 ## D006 — Names from `keywords.toml` are NFC-normalized at build time
 
