@@ -516,6 +516,18 @@ canonical = "__ਲਿਖਤ__"
 roman = "likhat (text)"
 review = true
 
+[[special_method]]
+id = "enter"
+canonical = "__ਦਾਖਲ__"
+roman = "daakhal (entry)"
+review = true
+
+[[special_method]]
+id = "exit"
+canonical = "__ਨਿਕਾਸ__"
+roman = "nikaas (exit)"
+review = true
+
 # By convention (not a keyword): the first method parameter is named ਆਪ (aap, "self").
 
 # ---------------------------------------------------------------- parameters of built-ins

@@ -1607,3 +1607,45 @@ pub fn write_out(engine: &dyn Engine, text: &str) {
 pub fn text_value(s: &str) -> Value {
     Value::Str(Text::new(s))
 }
+
+// ------------------------------------------------------------------ ਨਾਲ (with)
+
+fn missing_special(engine: &dyn Engine, v: &Value, m: SpecialMethod) -> Box<Exception> {
+    error(
+        engine,
+        Code::R0206,
+        &[("type", type_name(v)), ("attr", m.canonical().to_owned())],
+    )
+}
+
+/// Enters a `ਨਾਲ` block: files return themselves; instances call `__ਦਾਖਲ__`.
+pub fn with_enter(engine: &mut dyn Engine, mgr: &Value) -> RResult<Value> {
+    match mgr {
+        Value::File(_) => Ok(mgr.clone()),
+        Value::Instance(i) => match find_special(&i.class, SpecialMethod::Enter) {
+            Some(m) => call_value(engine, &m, vec![mgr.clone()], Vec::new()),
+            None => Err(missing_special(engine, mgr, SpecialMethod::Enter)),
+        },
+        other => Err(missing_special(engine, other, SpecialMethod::Enter)),
+    }
+}
+
+/// Leaves a `ਨਾਲ` block. `exc` is the exception that ended it, if any.
+/// Returns whether the exception is suppressed (`__ਨਿਕਾਸ__` returned true).
+pub fn with_exit(engine: &mut dyn Engine, mgr: &Value, exc: Option<&Value>) -> RResult<bool> {
+    match mgr {
+        Value::File(f) => {
+            f.borrow_mut().handle = None;
+            Ok(false)
+        }
+        Value::Instance(i) => match find_special(&i.class, SpecialMethod::Exit) {
+            Some(m) => {
+                let arg = exc.cloned().unwrap_or(Value::None);
+                let r = call_value(engine, &m, vec![mgr.clone(), arg], Vec::new())?;
+                Ok(r.truthy())
+            }
+            None => Err(missing_special(engine, mgr, SpecialMethod::Exit)),
+        },
+        other => Err(missing_special(engine, other, SpecialMethod::Exit)),
+    }
+}

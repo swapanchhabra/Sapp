@@ -7,7 +7,7 @@ use sapp_eval::modules;
 use sapp_eval::runtime::*;
 use sapp_eval::value::*;
 use sapp_syntax::ast::{BinOp, CmpOp};
-use sapp_syntax::keywords::{BuiltinException, Keyword, StdModule};
+use sapp_syntax::keywords::{BuiltinException, StdModule};
 use sapp_syntax::SourceFile;
 use std::any::Any;
 use std::cell::{Cell, RefCell};
@@ -790,16 +790,24 @@ impl Vm {
                     }
                 }
             }
-            Instr::WithUnsupported => {
-                let v = pop!();
-                return fail(
-                    self,
-                    Code::R0206,
-                    &[
-                        ("type", type_name(&v)),
-                        ("attr", Keyword::With.canonical().to_owned()),
-                    ],
-                );
+            Instr::WithEnter => {
+                let mgr = pop!();
+                let v = with_enter(self, &mgr)?;
+                stack.push(mgr);
+                stack.push(v);
+            }
+            Instr::WithExit => {
+                let mgr = pop!();
+                with_exit(self, &mgr, None)?;
+            }
+            Instr::WithExitExc => {
+                let mgr = pop!();
+                let exc = pending.last().map(|e| e.value.clone());
+                if with_exit(self, &mgr, exc.as_ref())? {
+                    pending.pop();
+                } else if let Some(e) = pending.pop() {
+                    return Err(e);
+                }
             }
         }
         Ok(Flow::Continue)

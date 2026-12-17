@@ -365,6 +365,9 @@ enum FBlock<'a> {
     Handler {
         name: Option<String>,
     },
+    With {
+        offset: usize,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -719,6 +722,16 @@ impl Compiler {
                 Some(FBlock::FinallyHandler) => {
                     u.emit(Instr::PopPending);
                 }
+                Some(FBlock::With { offset }) => {
+                    let saved = u.offset;
+                    u.offset = *offset;
+                    u.emit(Instr::PopBlock);
+                    if exit == Exit::Return {
+                        u.emit(Instr::Rot(2));
+                    }
+                    u.emit(Instr::WithExit);
+                    u.offset = saved;
+                }
                 Some(FBlock::Handler { name }) => {
                     let name = name.clone();
                     if name.is_some() {
@@ -921,9 +934,32 @@ impl Compiler {
                 handlers,
                 finally,
             } => self.try_stmt(u, body, handlers, finally.as_deref()),
-            StmtKind::With { context, .. } => {
+            StmtKind::With {
+                context,
+                target,
+                body,
+            } => {
                 self.expr(u, context);
-                u.emit(Instr::WithUnsupported);
+                u.emit(Instr::WithEnter);
+                match target {
+                    Some(t) => self.assign(u, t),
+                    None => {
+                        u.emit(Instr::Pop);
+                    }
+                }
+                let setup = u.emit(Instr::SetupFinally(0));
+                u.fblocks.push(FBlock::With {
+                    offset: s.span.start,
+                });
+                self.block(u, body);
+                u.fblocks.pop();
+                u.offset = s.span.start;
+                u.emit(Instr::PopBlock);
+                u.emit(Instr::WithExit);
+                let end = u.emit(Instr::Jump(0));
+                u.patch(setup);
+                u.emit(Instr::WithExitExc);
+                u.patch(end);
             }
             StmtKind::FunctionDef(def) => {
                 let child = self.function(

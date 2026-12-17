@@ -327,8 +327,13 @@ Everything else is true, the same as Python.
 - Standard library in v0.1: `ਗਣਿਤ` (math). More modules come in phase 4.
 
 ### 5.12 `ਨਾਲ` (with)
-The grammar is part of v0.1. Its semantics (enter/exit special methods) arrive
-with file support in phase 4; until then it is error `E0110` ("not available yet").
+`ਨਾਲ ਪ੍ਰਬੰਧਕ ਵਜੋਂ ਨ:` evaluates `ਪ੍ਰਬੰਧਕ`, calls its `__ਦਾਖਲ__()` and binds the
+result to `ਨ`. When the block ends — normally, through `ਮੋੜੋ`/`ਰੁਕੋ`/`ਅੱਗੇ`, or by
+an exception — it calls `__ਨਿਕਾਸ__(ਗਲਤੀ)`, where `ਗਲਤੀ` is the exception or
+`ਖਾਲੀ`. If `__ਨਿਕਾਸ__` returns a true value the exception is suppressed.
+Files opened with `ਖੋਲ੍ਹੋ` close themselves at the end of the block.
+**🔎 REVIEW:** the names `__ਦਾਖਲ__` / `__ਨਿਕਾਸ__`, and the single-argument exit
+(Python passes three).
 
 ### 5.13 Type hints
 Annotations (`x: ਪੂਰਨ`, `-> ਲਿਖਤ`) are parsed, kept in the syntax tree and

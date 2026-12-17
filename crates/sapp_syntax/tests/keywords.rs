@@ -298,7 +298,9 @@ fn exceptions() {
 fn special_methods() {
     assert_eq!(SpecialMethod::Init.canonical(), "__ਸ਼ੁਰੂ__");
     assert_eq!(SpecialMethod::Str.canonical(), "__ਲਿਖਤ__");
-    assert_eq!(SpecialMethod::ALL.len(), 2);
+    assert_eq!(SpecialMethod::Enter.canonical(), "__ਦਾਖਲ__");
+    assert_eq!(SpecialMethod::Exit.canonical(), "__ਨਿਕਾਸ__");
+    assert_eq!(SpecialMethod::ALL.len(), 4);
     assert_eq!(
         SpecialMethod::from_name("__ਸ਼ੁਰੂ__"),
         Some(SpecialMethod::Init)

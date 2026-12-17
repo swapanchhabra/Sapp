@@ -139,8 +139,13 @@ pub enum Instr {
     ImportTop(u32),
     /// Push `names[i]` of the module on TOS (keeping it).
     ImportFrom(u32),
-    /// `ਨਾਲ` (rejected at compile time; kept total).
-    WithUnsupported,
+    /// `ਨਾਲ`: pop the manager, push it back and the value of `__ਦਾਖਲ__`.
+    WithEnter,
+    /// Leave a `ਨਾਲ` block normally: pop the manager, call `__ਨਿਕਾਸ__(ਖਾਲੀ)`.
+    WithExit,
+    /// Leave a `ਨਾਲ` block on an exception: pop the manager, call
+    /// `__ਨਿਕਾਸ__(exception)`; suppress it if that returns true.
+    WithExitExc,
 }
 
 /// Which variable table a [`Instr::DeleteQuiet`] refers to.

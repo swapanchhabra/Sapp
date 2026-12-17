@@ -421,17 +421,31 @@ impl Interp {
                 handlers,
                 finally,
             } => return self.exec_try(body, handlers, finally.as_deref(), env),
-            StmtKind::With { context, .. } => {
-                // Rejected at compile time (E0110); kept total for safety.
-                let v = self.eval(context, env)?;
-                return fail(
-                    self,
-                    Code::R0206,
-                    &[
-                        ("type", type_name(&v)),
-                        ("attr", Keyword::With.canonical().to_owned()),
-                    ],
-                );
+            StmtKind::With {
+                context,
+                target,
+                body,
+            } => {
+                let mgr = self.eval(context, env)?;
+                let value = with_enter(self, &mgr)?;
+                if let Some(t) = target {
+                    self.assign(t, value, env)?;
+                }
+                let result = self.exec_block(body, env);
+                self.set_offset(s.span.start);
+                return match result {
+                    Ok(flow) => {
+                        with_exit(self, &mgr, None)?;
+                        Ok(flow)
+                    }
+                    Err(exc) => {
+                        if with_exit(self, &mgr, Some(&exc.value))? {
+                            Ok(Flow::Normal)
+                        } else {
+                            Err(exc)
+                        }
+                    }
+                };
             }
             StmtKind::FunctionDef(def) => {
                 let info = Rc::new(analyze(&def.params, &def.body));

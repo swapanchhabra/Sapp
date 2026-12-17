@@ -15,8 +15,8 @@ Each EP ends with build, tests, clippy and fmt passing, and a commit.
 | 6 | 2 | Interpreter core: values, ਪੂਰਨ (bigint), ਦਸ਼ਮਲਵ, ਲਿਖਤ (grapheme semantics), containers, operators, control flow, scopes, functions/closures, `sapp run` | `.out` tests for §5.1–5.7, §5.10 | ✅ done |
 | 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | ✅ done |
 | 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | ✅ done |
-| 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | ⏳ next |
-| 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | |
+| 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | ✅ done |
+| 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | ⏳ next |
 
 EPs 9 and 10 are large and will likely be split again when we get there.
 Open questions in SPEC §9 and 🔎 REVIEW items are raised with the maintainer
@@ -26,5 +26,5 @@ at the start of the EP that first depends on them.
 
 - Method, parameter and standard-library names (D019, `docs/builtins.md`, all 🔎).
 - Gurmukhi conjuncts count as 2+ graphemes under UAX #29 (D020).
-- `ਨਾਲ` (with) needs enter/exit special-method names in `keywords.toml` (D021).
+- `ਨਾਲ` (with): names `__ਦਾਖਲ__` / `__ਨਿਕਾਸ__` and one-argument exit (D023).
 - Resolved: nukta folding for built-in names — yes (D007).

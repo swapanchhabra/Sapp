@@ -123,6 +123,8 @@ matched with nukta folding (DECISIONS D007).
 |---|---|
 | `__ਸ਼ੁਰੂ__` 🔎 | init |
 | `__ਲਿਖਤ__` 🔎 | str |
+| `__ਦਾਖਲ__` 🔎 | enter |
+| `__ਨਿਕਾਸ__` 🔎 | exit |
 
 ## Standard library
 

@@ -168,9 +168,9 @@ pub fn call_member(engine: &mut dyn Engine, f: ModuleMember, args: Vec<Value>) -
 
 fn file_error(engine: &dyn Engine, path: &str, e: &std::io::Error) -> Box<Exception> {
     let reason = match e.kind() {
-        std::io::ErrorKind::NotFound => "ਨਹੀਂ ਮਿਲੀ",
-        std::io::ErrorKind::PermissionDenied => "ਇਜਾਜ਼ਤ ਨਹੀਂ",
-        _ => "ਗਲਤੀ",
+        std::io::ErrorKind::NotFound => crate::words::FILE_NOT_FOUND,
+        std::io::ErrorKind::PermissionDenied => crate::words::FILE_NO_PERMISSION,
+        _ => crate::words::FILE_OTHER,
     };
     error(
         engine,

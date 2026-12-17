@@ -1,8 +1,7 @@
 //! Compile-time checks after parsing (SPEC §4 notes):
 //! E0105 `ਮੋੜੋ` outside a function, E0106 `ਰੁਕੋ`/`ਅੱਗੇ` outside a loop.
 //! (E0108, invalid assignment targets, is reported by the parser.)
-//! E0110 is reported for `ਨਾਲ` (with), whose semantics are not defined yet
-//! (SPEC §5.12).
+//! (E0110 "not available yet" is kept in the catalogue for future features.)
 
 use crate::ast::*;
 use crate::keywords::Keyword;
@@ -64,9 +63,7 @@ fn stmt(s: &Stmt, ctx: Ctx) -> Result<(), Diagnostic> {
             }
             finally.as_ref().map_or(Ok(()), |b| block(b, ctx))
         }
-        StmtKind::With { .. } => Err(Diagnostic::new(Code::E0110)
-            .arg("feature", Keyword::With.canonical())
-            .at(s.span)),
+        StmtKind::With { body, .. } => block(body, ctx),
         StmtKind::FunctionDef(f) => block(
             &f.body,
             Ctx {

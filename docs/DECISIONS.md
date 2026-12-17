@@ -302,3 +302,16 @@ Newest last. Each entry: context, decision, alternatives.
     reference interpreter.
 - **Alternatives.** A tracing GC with its own heap and handles (needs
   `unsafe` or a large rewrite of the value model); no cycle collection.
+
+## D023 — `ਨਾਲ` (with) semantics
+
+- **Context.** SPEC §5.12 left the enter/exit special methods for phase 4,
+  and `keywords.toml` had no names for them.
+- **Decision.** New special methods `__ਦਾਖਲ__` (enter) and `__ਨਿਕਾਸ__` (exit),
+  both 🔎 review. `__ਨਿਕਾਸ__` takes one argument — the exception instance or
+  `ਖਾਲੀ` — because Sapp has no traceback objects; a true return value
+  suppresses the exception. Files are context managers that close on exit.
+  SPEC §5.12 updated. E0110 is no longer raised by anything but stays in the
+  catalogue for future "not available yet" features.
+- **Alternatives.** Python's three-argument `__exit__` (type, value,
+  traceback) — two of those values do not exist in Sapp.
