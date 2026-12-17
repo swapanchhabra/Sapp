@@ -83,8 +83,8 @@ exceptions, and modules. See §8 for what is deliberately left out.
   `XID_Start` or `_`, followed by characters with `XID_Continue`
   (Unicode UAX #31). This covers Gurmukhi letters, vowel signs (ਾ ਿ ੀ ੁ ੂ ੇ ੈ ੋ ੌ),
   tippi (ੰ), bindi (ਂ), addak (ੱ), virama (੍) and nukta (਼).
-- Identifiers are compared after NFC. They are **not** nukta-folded:
-  `ਸ਼ਹਿਰ` and `ਸਹਿਰ` are different names.
+- Identifiers are compared after NFC. User-defined names are **not**
+  nukta-folded: `ਸ਼ਹਿਰ` and `ਸਹਿਰ` are different names.
 - Latin letters are allowed in identifiers (useful for mixing in technical names),
   but all keywords and built-ins are Gurmukhi.
 - Zero-width joiner / non-joiner (U+200D, U+200C) inside an identifier is error `E0008`.
@@ -93,10 +93,16 @@ exceptions, and modules. See §8 for what is deliberately left out.
 - The keyword set is defined in `keywords.toml`. Entries with `status = "active"`
   or `"reserved"`, plus the `phrase_components`, cannot be used as identifiers
   (error `E0107`).
-- **Nukta folding:** when matching keywords (and only keywords), the lexer removes
-  U+0A3C (nukta) from both sides before comparing. So `ਗਲਤੀ` and `ਗ਼ਲਤੀ`, `ਖਾਲੀ` and
-  `ਖ਼ਾਲੀ` are the same keyword. A build-time check fails if two keywords become
-  equal after folding.
+- **Nukta folding:** when matching keywords, the lexer removes U+0A3C (nukta)
+  from both sides before comparing. So `ਖਾਲੀ` and `ਖ਼ਾਲੀ` are the same keyword.
+  A build-time check fails if two keywords become equal after folding.
+- **Built-in names** (built-in functions, types, exceptions and special method
+  names from `keywords.toml`) are also matched with nukta folding: `ਗਲਤੀ` and
+  `ਗ਼ਲਤੀ` name the same built-in exception, `__ਸ਼ੁਰੂ__` and `__ਸੁਰੂ__` the same
+  constructor. Folding applies only to the built-in scope (the "B" of §5.6):
+  a name that is not found in the local, enclosing or global scope is looked up
+  folded among the built-ins. User-defined names stay unfolded. A build-time
+  check fails if two built-in names become equal after folding.
 
 ### 3.3 Phrase keywords
 Some keywords are two words: `ਨਹੀਂ ਤਾਂ` (else), `ਜਦੋਂ ਤੱਕ` (while),

@@ -369,13 +369,27 @@ fn generate(file: &File, errors: &mut Errors) -> String {
         .collect();
     check_exception_tree(&exceptions, errors);
 
-    // Names must be identifiers, unique, and not swallowed by a keyword.
+    // Names must be identifiers, distinct after nukta folding (they are
+    // looked up folded, see DECISIONS D007), and not swallowed by a keyword.
     let mut all_names: BTreeMap<String, String> = BTreeMap::new();
     for (what, list) in [
         ("builtin", &builtins),
         ("type", &types),
         ("exception", &exceptions),
+        ("special_method", &special),
     ] {
+        if what == "special_method" {
+            for n in list.iter() {
+                let folded = fold(&n.canonical, folding);
+                if let Some(prev) = all_names.insert(folded, format!("{what} {:?}", n.id)) {
+                    errors.push(format!(
+                        "{what} {:?} and {prev} are the same name after nukta folding",
+                        n.id
+                    ));
+                }
+            }
+            continue;
+        }
         for n in list.iter() {
             if !is_identifier_word(&n.canonical) {
                 errors.push(format!(
@@ -383,9 +397,13 @@ fn generate(file: &File, errors: &mut Errors) -> String {
                     n.id, n.canonical
                 ));
             }
-            if let Some(prev) = all_names.insert(n.canonical.clone(), format!("{what} {:?}", n.id))
+            if let Some(prev) =
+                all_names.insert(fold(&n.canonical, folding), format!("{what} {:?}", n.id))
             {
-                errors.push(format!("{what} {:?} has the same name as {prev}", n.id));
+                errors.push(format!(
+                    "{what} {:?} and {prev} are the same name after nukta folding",
+                    n.id
+                ));
             }
             if let Some(kw) = words.get(&fold(&n.canonical, folding)) {
                 errors.push(format!(
@@ -665,24 +683,27 @@ fn emit(
     let _ = writeln!(w, "];\n");
 
     // ---- names
-    name_enum(w, "Builtin", "A built-in function.", builtins);
+    name_enum(w, "Builtin", "A built-in function.", builtins, folding);
     name_enum(
         w,
         "BuiltinType",
         "A built-in type (also callable as a conversion).",
         types,
+        folding,
     );
     name_enum(
         w,
         "BuiltinException",
         "A built-in exception class.",
         exceptions,
+        folding,
     );
     name_enum(
         w,
         "SpecialMethod",
         "A special (dunder) method name.",
         special,
+        folding,
     );
 
     let _ = writeln!(w, "impl BuiltinException {{");
@@ -721,7 +742,7 @@ fn accessor<'a>(
     let _ = writeln!(w, "        }}\n    }}\n");
 }
 
-fn name_enum(w: &mut String, enum_name: &str, doc: &str, names: &[Name]) {
+fn name_enum(w: &mut String, enum_name: &str, doc: &str, names: &[Name], folding: bool) {
     let _ = writeln!(w, "/// {doc}");
     let _ = writeln!(
         w,
@@ -772,18 +793,19 @@ fn name_enum(w: &mut String, enum_name: &str, doc: &str, names: &[Name]) {
     );
     let _ = writeln!(
         w,
-        "    /// Look up by exact (NFC) spelling. Names are identifiers, so no nukta folding."
+        "    /// Look up by NFC spelling, nukta-folded like keywords, so `ਗ਼ਲਤੀ` and\n    /// `ਗਲਤੀ` find the same entry (DECISIONS D007)."
     );
     let _ = writeln!(
         w,
         "    pub fn from_name(name: &str) -> Option<{enum_name}> {{"
     );
-    let _ = writeln!(w, "        match name {{");
+    let _ = writeln!(w, "        match &*fold_nukta(name) {{");
     for n in names {
         let _ = writeln!(
             w,
             "            {:?} => Some({enum_name}::{}),",
-            n.canonical, n.variant
+            fold(&n.canonical, folding),
+            n.variant
         );
     }
     let _ = writeln!(w, "            _ => None,\n        }}\n    }}");

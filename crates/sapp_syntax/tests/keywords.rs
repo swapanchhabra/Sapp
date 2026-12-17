@@ -264,8 +264,9 @@ fn types() {
         assert_eq!(t.canonical(), text);
         assert_eq!(BuiltinType::from_name(text), Some(t));
     }
-    // Names are identifiers: no nukta folding (SPEC §3.1).
-    assert_eq!(BuiltinType::from_name("ਕੋਸ"), None);
+    // Built-in names are nukta-folded like keywords (SPEC §3.2, DECISIONS D007).
+    assert_eq!(BuiltinType::from_name("ਕੋਸ"), Some(BuiltinType::Dict));
+    assert_eq!(BuiltinType::from_name("ਦਸਮਲਵ"), Some(BuiltinType::Float));
 }
 
 #[test]
@@ -314,4 +315,36 @@ fn ids_round_trip() {
         BuiltinException::ZeroDivisionError.id(),
         "zero_division_error"
     );
+}
+
+#[test]
+fn built_in_names_are_nukta_folded() {
+    use BuiltinException as E;
+    // With a nukta added, and with nuktas removed.
+    assert_eq!(E::from_name("ਗ\u{0A3C}ਲਤੀ"), Some(E::Error));
+    assert_eq!(E::from_name("ਸਿਫਰ_ਭਾਗ_ਗਲਤੀ"), Some(E::ZeroDivisionError));
+    assert_eq!(E::from_name("ਫਾਈਲ_ਗਲਤੀ"), Some(E::FileError));
+    assert_eq!(
+        SpecialMethod::from_name("__ਸੁਰੂ__"),
+        Some(SpecialMethod::Init)
+    );
+    assert_eq!(Builtin::from_name("ਖ\u{0A3C}ੋਲ੍ਹੋ"), Some(Builtin::Open));
+    // Folding never makes an unrelated name match.
+    assert_eq!(E::from_name("ਗਲਤ"), None);
+    // Every entry is found by its canonical spelling and with an extra nukta.
+    for &b in Builtin::ALL {
+        assert_eq!(
+            Builtin::from_name(&with_extra_nukta(b.canonical())),
+            Some(b)
+        );
+    }
+    for &t in BuiltinType::ALL {
+        assert_eq!(
+            BuiltinType::from_name(&with_extra_nukta(t.canonical())),
+            Some(t)
+        );
+    }
+    for &e in E::ALL {
+        assert_eq!(E::from_name(&with_extra_nukta(e.canonical())), Some(e));
+    }
 }

@@ -24,5 +24,4 @@ at the start of the EP that first depends on them.
 
 ## Open questions for the maintainer
 
-- **Nukta folding for built-in names** (D007): should `ਗ਼ਲਤੀ` find the built-in
-  exception `ਗਲਤੀ`? The spec says no; a comment in `keywords.toml` suggests yes.
+None right now. Resolved: nukta folding for built-in names — yes (D007).

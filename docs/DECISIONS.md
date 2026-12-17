@@ -60,16 +60,18 @@ Newest last. Each entry: context, decision, alternatives.
 - **Alternatives.** Reject non-NFC entries (unhelpful: an editor may insert
   precomposed letters that look identical).
 
-## D007 — Nukta folding applies to keywords only, not to built-in names
+## D007 — Built-in names are nukta-folded too (maintainer's decision)
 
-- **Context.** SPEC §3.2 says folding applies to keywords "and only keywords",
-  and §3.1 says identifiers are not folded. But the comment in `keywords.toml`
-  gives `ਗਲਤੀ` / `ਗ਼ਲਤੀ` (an exception name, not a keyword) as an example.
-- **Decision.** Follow the spec text: built-in functions, types, exceptions and
-  special methods are matched exactly (`from_name`). **Open question for the
-  maintainer** — tracked in `docs/ROADMAP.md`.
-- **Alternatives.** Fold built-in names too (would need a spec change: a user
-  could then not define both `ਸਹਿਰ` and `ਸ਼ਹਿਰ` if one were built-in).
+- **Context.** SPEC §3.2 said folding applied to keywords "and only keywords",
+  but the comment in `keywords.toml` gave `ਗਲਤੀ` / `ਗ਼ਲਤੀ` (an exception name,
+  not a keyword) as an example. Asked the maintainer.
+- **Decision.** Built-in functions, types, exceptions and special method names
+  are matched nukta-folded (`from_name`). Folding happens only when a name falls
+  through to the built-in scope; user-defined names are never folded. The build
+  fails if two built-in names collide after folding. SPEC §3.1–3.2 updated.
+- **Alternatives.** Keywords only (rejected: users writing `ਗ਼ਲਤੀ` with a nukta,
+  as is common, would get a ਨਾਮ_ਗਲਤੀ for a built-in they spelled "right").
+  Folding all identifiers (rejected: `ਸ਼ਹਿਰ` and `ਸਹਿਰ` are different words).
 
 ## D008 — Extra build-time checks on `keywords.toml`
 
