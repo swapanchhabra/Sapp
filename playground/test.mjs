@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { EXAMPLES } from "./examples.js";
 import { explain, highlight, translate, whereIs } from "./language.js";
 import { FILE, formatProgram, runProgram } from "./runner.js";
-import { phraseBefore, suggest, transliterate } from "./typing.js";
+import { inGurmukhi, phraseBefore, suggest, transliterate } from "./typing.js";
 
 const at = (path) => new URL(path, import.meta.url);
 const module = new WebAssembly.Module(readFileSync(at("sapp.wasm")));
@@ -41,6 +41,13 @@ test("Sapp's words are found by English name and by sound", () => {
   assert.equal(suggest("hello").at(-1).text, "hello");
   assert.equal(phraseBefore("x ਨਹੀਂ ", "in").text, "ਵਿੱਚ ਨਹੀਂ");
   assert.equal(phraseBefore("x ", "in"), null);
+});
+
+test("answers typed in English letters become Gurmukhi", () => {
+  assert.equal(inGurmukhi("kali"), "ਕਲੀ");
+  assert.equal(inGurmukhi("Jota"), "ਜੋਟਾ");
+  assert.equal(inGurmukhi("mera naam 25"), "ਮੇਰਾ ਨਾਮ 25");
+  for (const same of ["", "25", "-3.5", "1e5", "ਕਲੀ", "?!"]) assert.equal(inGurmukhi(same), same);
 });
 
 test("odd input never breaks the typing help", () => {

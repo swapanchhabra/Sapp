@@ -141,7 +141,7 @@ const COMMON = {
   das: "ਦਸ", ginti: "ਗਿਣਤੀ", nateeja: "ਨਤੀਜਾ", natija: "ਨਤੀਜਾ", umar: "ਉਮਰ",
   pani: "ਪਾਣੀ", khana: "ਖਾਣਾ", bhasha: "ਭਾਸ਼ਾ", shabad: "ਸ਼ਬਦ", kitab: "ਕਿਤਾਬ",
   ghar: "ਘਰ", pind: "ਪਿੰਡ", shehar: "ਸ਼ਹਿਰ", kutta: "ਕੁੱਤਾ", billi: "ਬਿੱਲੀ",
-  janvar: "ਜਾਨਵਰ", sapp: "ਸੱਪ", punjabian: "ਪੰਜਾਬੀਆਂ", kaur: "ਕੌਰ", singh: "ਸਿੰਘ",
+  kali: "ਕਲੀ", jota: "ਜੋਟਾ", jotta: "ਜੋਟਾ", janvar: "ਜਾਨਵਰ", sapp: "ਸੱਪ", punjabian: "ਪੰਜਾਬੀਆਂ", kaur: "ਕੌਰ", singh: "ਸਿੰਘ",
   amritsar: "ਅੰਮ੍ਰਿਤਸਰ", ludhiana: "ਲੁਧਿਆਣਾ", program: "ਪ੍ਰੋਗਰਾਮ", computer: "ਕੰਪਿਊਟਰ",
   // By convention, not a keyword: the first parameter of a method.
   self: "ਆਪ",
@@ -205,6 +205,11 @@ export function suggest(word, where = "code") {
   const alternatives = guesses.slice(1).map((text) => ({ text, english: "" }));
   const best = unique([...words, ...alternatives]).slice(0, 6);
   return unique([...best, { text: word, english: "", asTyped: true }]);
+}
+
+/** A line of text with its English-letter words in Gurmukhi (1e5 is a number). */
+export function inGurmukhi(line) {
+  return line.replace(/(?<![\p{L}\p{M}\p{N}_])[A-Za-z]+/gu, (word) => suggest(word, "text")[0].text);
 }
 
 /** Sapp keywords typed in Python's order: `not in` is ਵਿੱਚ ਨਹੀਂ. */

@@ -21,6 +21,7 @@ First version of Sapp, built in ten execution phases (`docs/ROADMAP.md`).
   `sapp --version`.
 - VS Code extension (`editors/vscode`): highlighting, diagnostics,
   formatting, hover.
+- Example game ਕਲੀ ਜੋਟਾ (Kali Jota, odd or even).
 - Browser playground (`playground/`): typing in English letters, on-screen
   Gurmukhi keyboard, shareable links, errors also explained in English.
 - Every user-facing message is Punjabi with a stable code (`docs/errors.md`).

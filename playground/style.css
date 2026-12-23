@@ -206,6 +206,9 @@ h2 { display: flex; align-items: center; gap: 8px; min-height: 42px; margin: 0 0
 #output .note { margin: 12px 0 0; font: 16px/1.5 var(--sans); color: #55526b; white-space: normal; }
 #output .english { padding: 10px 14px; border-radius: 8px; background: #fbe9e4; color: #6d1a1f; }
 #output form { display: inline-flex; gap: 8px; max-width: 100%; vertical-align: middle; }
+#output .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink); }
+#output .answer b { font-size: 20px; }
+#output .answer button { font-size: 14px; }
 #output input {
   width: 190px;
   min-width: 0;

@@ -371,7 +371,9 @@ Newest last. Each entry: context, decision, alternatives.
   - **Input.** A page cannot block while a program waits for `ਪੁੱਛੋ`, so the
     program stops there, the page asks, and the program runs again from the
     start with the answers so far. Programs that read the clock may therefore
-    see a new time after each answer.
+    see a new time after each answer. Answers typed in English letters are
+    sent in Gurmukhi; the page shows the spelling first and can send them as
+    typed.
   - **Typing help.** Words typed in English letters are matched against the
     `id` and `roman` fields of `keywords.toml`, then transliterated by rule.
     `playground/words.js` is generated from `keywords.toml` and the diagnostic

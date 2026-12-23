@@ -2,6 +2,7 @@
 // greets new visitors.
 export const EXAMPLES = [
   ["ਜਿਸਤ_ਟਾਂਕ", "Even or odd"],
+  ["ਕਲੀ_ਜੋਟਾ", "Kali Jota, a guessing game"],
   ["ਨਮਸਤੇ", "Hello, world"],
   ["ਗਿਣਤੀ", "Counting"],
   ["ਜਾਣ_ਪਛਾਣ", "Asking questions"],

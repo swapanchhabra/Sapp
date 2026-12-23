@@ -2,7 +2,7 @@
 import { EXAMPLES } from "./examples.js";
 import { explain, highlight, whereIs } from "./language.js";
 import { FILE } from "./runner.js";
-import { phraseBefore, suggest } from "./typing.js";
+import { inGurmukhi, phraseBefore, suggest } from "./typing.js";
 import { WORDS } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
@@ -284,8 +284,18 @@ const LETTERS = [
 ];
 const SYMBOLS = '( ) [ ] { } : , . " = + - * / % < > _ #';
 
+/** The box for the program's question, while the user is typing in it. */
+const answerBox = () => (document.activeElement?.matches("#output input") ? document.activeElement : null);
+
+function editAnswer(box, start, end, text) {
+  box.setRangeText(text, start, end, "end");
+  box.dispatchEvent(new Event("input"));
+}
+
 /** Types text at the caret, as if from a keyboard. */
 function type(text) {
+  const box = answerBox();
+  if (box) return editAnswer(box, box.selectionStart, box.selectionEnd, text);
   if (pending) accept();
   replace(code.selectionStart, code.selectionEnd, text);
   changed();
@@ -302,11 +312,14 @@ function key(label, action, { hint = null, name = "" } = {}) {
 
 function backspace() {
   if (pending) setPending(null);
-  const [a, b] = [code.selectionStart, code.selectionEnd];
+  const box = answerBox();
+  const { selectionStart: a, selectionEnd: b, value } = box ?? code;
   if (b === 0) return;
   // One code point at a time, so a wrong vowel sign can be fixed on its own.
-  const previous = [...code.value.slice(0, a)].at(-1) ?? "";
-  replace(a === b ? a - previous.length : a, b, "");
+  const previous = [...value.slice(0, a)].at(-1) ?? "";
+  const from = a === b ? a - previous.length : a;
+  if (box) return editAnswer(box, from, b, "");
+  replace(from, b, "");
   changed();
 }
 
@@ -333,7 +346,7 @@ function buildKeyboard() {
   );
   $("actions").append(
     key("space", () => type(" ")),
-    key("new line", newLine),
+    key("new line", () => (answerBox() ? answerBox().form.requestSubmit() : newLine())),
     key("⌫", backspace, { name: "Delete the last letter" }),
   );
   for (const kinds of [["Builtin"], ["Keyword"], ["Type"]]) {
@@ -436,14 +449,29 @@ function askForInput() {
   const input = element("input", { type: "text", autocomplete: "off", autocapitalize: "none", spellcheck: false });
   input.setAttribute("aria-label", "Answer the program's question");
   const form = element("form", {}, input, element("button", {}, "Enter"));
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  const send = (answer) => {
     if (!current) return;
-    current.answers.push(input.value);
+    current.answers.push(answer);
     current.running = true;
     runAgain();
+  };
+  const converted = () => ($("phonetic").checked ? inGurmukhi(input.value) : input.value);
+  // Show what will be sent, and let the user send the English letters instead.
+  const help = element("p", { className: "note answer", hidden: true });
+  help.setAttribute("aria-live", "polite");
+  const update = () => {
+    help.hidden = converted() === input.value;
+    const asTyped = element("button", { type: "button" }, `Send “${input.value}” instead`);
+    asTyped.addEventListener("click", () => send(input.value));
+    help.replaceChildren("Sends ", element("b", { lang: "pa" }, converted()), " ", asTyped);
+  };
+  input.addEventListener("input", update);
+  $("phonetic").addEventListener("change", () => input.isConnected && update());
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    send(converted());
   });
-  output.append(form);
+  output.append(form, help);
   input.focus({ preventScroll: true });
   form.scrollIntoView({ block: "nearest" });
 }
