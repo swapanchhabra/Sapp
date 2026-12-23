@@ -22,8 +22,13 @@ use std::collections::HashMap;
 use std::io::{BufRead, Write};
 use std::rc::Rc;
 
-/// Maximum call depth (SPEC §5.7).
-pub const MAX_CALL_DEPTH: usize = 1000;
+/// Maximum call depth (SPEC §5.7). Leave room on the WebAssembly host
+/// stack for default argument frames and for raising a catchable error.
+pub const MAX_CALL_DEPTH: usize = if cfg!(target_arch = "wasm32") {
+    256
+} else {
+    1000
+};
 
 /// One line of a traceback.
 #[derive(Clone)]
@@ -785,8 +790,16 @@ pub fn unary(engine: &mut dyn Engine, op: sapp_syntax::ast::UnaryOp, v: &Value) 
 
 /// Ordering of two values for `<` and friends; `None` if not comparable.
 pub fn compare_order(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {
+    order_at_depth(a, b, 0).ok().flatten()
+}
+
+fn order_at_depth(a: &Value, b: &Value, depth: usize) -> Result<Option<std::cmp::Ordering>, Code> {
     use std::cmp::Ordering;
-    match (a, b) {
+    // Two distinct cyclic lists can keep yielding another unequal pair.
+    if depth > EQ_DEPTH {
+        return Err(Code::R0208);
+    }
+    Ok(match (a, b) {
         (Value::Int(x), Value::Int(y)) => Some(x.cmp(y)),
         (Value::Float(x), Value::Float(y)) => x.partial_cmp(y),
         (Value::Int(x), Value::Float(y)) => x
@@ -806,8 +819,8 @@ pub fn compare_order(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {
         }
         (Value::Str(x), Value::Str(y)) => Some(x.as_str().cmp(y.as_str())),
         (Value::Bool(x), Value::Bool(y)) => Some(x.cmp(y)),
-        (Value::List(x), Value::List(y)) => seq_order(&x.borrow(), &y.borrow()),
-        (Value::Tuple(x), Value::Tuple(y)) => seq_order(x, y),
+        (Value::List(x), Value::List(y)) => seq_order(&x.borrow(), &y.borrow(), depth)?,
+        (Value::Tuple(x), Value::Tuple(y)) => seq_order(x, y, depth)?,
         (Value::Set(x), Value::Set(y)) => {
             let (x, y) = (x.borrow(), y.borrow());
             let sub = x.iter().all(|(k, _)| y.contains(k).unwrap_or(false));
@@ -820,16 +833,16 @@ pub fn compare_order(a: &Value, b: &Value) -> Option<std::cmp::Ordering> {
             }
         }
         _ => None,
-    }
+    })
 }
 
-fn seq_order(x: &[Value], y: &[Value]) -> Option<std::cmp::Ordering> {
+fn seq_order(x: &[Value], y: &[Value], depth: usize) -> Result<Option<std::cmp::Ordering>, Code> {
     for (p, q) in x.iter().zip(y) {
         if !equal(p, q) {
-            return compare_order(p, q);
+            return order_at_depth(p, q, depth + 1);
         }
     }
-    Some(x.len().cmp(&y.len()))
+    Ok(Some(x.len().cmp(&y.len())))
 }
 
 /// One comparison `a op b`.
@@ -850,7 +863,7 @@ pub fn compare(engine: &mut dyn Engine, op: CmpOp, a: &Value, b: &Value) -> RRes
                 _ => ">=",
             };
             let is_set = matches!((a, b), (Value::Set(_), Value::Set(_)));
-            let ord = compare_order(a, b);
+            let ord = order_at_depth(a, b, 0).map_err(|code| error(engine, code, &[]))?;
             if ord.is_none() && !is_set {
                 if let (Value::Float(_) | Value::Int(_), Value::Float(_) | Value::Int(_)) = (a, b) {
                     return Ok(false); // NaN
@@ -988,8 +1001,15 @@ pub fn norm_index(
     len: usize,
     container: &Value,
 ) -> RResult<usize> {
+    // The result is smaller than the original usize length.
+    Ok(sequence_index(engine, idx, len as u64, container)? as usize)
+}
+
+// Lazy ranges can have up to u64::MAX elements, even on wasm32.
+fn sequence_index(engine: &dyn Engine, idx: &Value, len: u64, container: &Value) -> RResult<u64> {
     let i = match idx {
-        Value::Int(i) => i.as_i64(),
+        Value::Int(Int::Small(i)) => Some(i128::from(*i)),
+        Value::Int(Int::Big(i)) => i128::try_from(i.as_ref()).ok(),
         other => {
             return fail(
                 engine,
@@ -1000,11 +1020,12 @@ pub fn norm_index(
     };
     let out = || error(engine, Code::R0204, &[("i", index_text(idx))]);
     let i = i.ok_or_else(out)?;
-    let real = if i < 0 { i + len as i64 } else { i };
-    if real < 0 || real >= len as i64 {
+    let len = i128::from(len);
+    let real = if i < 0 { i + len } else { i };
+    if real < 0 || real >= len {
         return Err(out());
     }
-    Ok(real as usize)
+    Ok(real as u64)
 }
 
 fn index_text(v: &Value) -> String {
@@ -1067,7 +1088,8 @@ pub fn slice_indices(
     let mut i = start;
     while (step > 0 && i < stop) || (step < 0 && i > stop) {
         out.push(i as usize);
-        i += step;
+        // An overflowing step has already passed the end of the sequence.
+        i = i.saturating_add(step);
     }
     Ok(out)
 }
@@ -1089,9 +1111,8 @@ pub fn get_item(engine: &mut dyn Engine, container: &Value, index: &Value) -> RR
             Ok(Value::str(s.grapheme(i).unwrap_or_default()))
         }
         Value::Range(r) => {
-            let len = usize::try_from(r.len()).unwrap_or(usize::MAX);
-            let i = norm_index(engine, index, len, container)?;
-            Ok(r.get(i as u64).map(Value::int).unwrap_or(Value::None))
+            let i = sequence_index(engine, index, r.len(), container)?;
+            Ok(r.get(i).map(Value::int).unwrap_or(Value::None))
         }
         Value::Dict(d) => {
             if hash(index).is_err() {

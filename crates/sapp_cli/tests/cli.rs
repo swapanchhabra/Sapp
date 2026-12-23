@@ -75,13 +75,16 @@ fn version() {
     }
 }
 
-/// A known command with missing arguments shows the help, not "unknown command".
+/// A malformed invocation should show usage without executing a program.
 #[test]
-fn incomplete_commands_show_usage() {
+fn invalid_arguments_show_usage() {
     let d = temp_dir("usage");
+    std::fs::write(d.join("ok.sapp"), "ਲਿਖੋ(੧)\n").unwrap();
     for args in [
         &["run"][..],
         &["run", "--eval"],
+        &["run", "--vm", "ok.sapp", "extra"],
+        &["run", "--eval", "ok.sapp", "extra"],
         &["tokens"],
         &["ast"],
         &["fmt"],
@@ -194,6 +197,49 @@ fn reads_input() {
         .unwrap();
     let out = child.wait_with_output().unwrap();
     assert_eq!(String::from_utf8_lossy(&out.stdout), "42\n");
+}
+
+#[test]
+fn repl_shares_input_with_the_running_program() {
+    use std::io::Write;
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_sapp"))
+        .arg("repl")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all("ਨ = ਪੁੱਛੋ(\"ਨਾਂ? \")\nਜੱਸ\nਲਿਖੋ(ਨ)\n੧ + ੨\n".as_bytes())
+        .unwrap();
+    // A second lock on stdin used to deadlock the prompt.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while child.try_wait().unwrap().is_none() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("REPL hung while reading input");
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    assert!(
+        out.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        text.contains("ਨਾਂ? ") && text.contains("ਜੱਸ\n") && text.contains("3\n"),
+        "{text}"
+    );
 }
 
 /// Text printed before a question must be visible while the program waits.

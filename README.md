@@ -19,12 +19,15 @@ also explained in English.
 
 ## Install it
 
-You need [Rust](https://rustup.rs).
+You need [Rust](https://rustup.rs). On macOS, install the Xcode Command Line
+Tools with `xcode-select --install` if you don't already have them. After
+installing Rust with rustup, run `source "$HOME/.cargo/env"` in your current
+terminal so it can find `cargo` and `sapp`.
 
 ```bash
 git clone https://github.com/swapanchhabra/sapp
 cd sapp
-cargo install --path crates/sapp_cli
+cargo install --locked --path crates/sapp_cli
 sapp examples/ਜਾਨਵਰ.sapp
 ```
 

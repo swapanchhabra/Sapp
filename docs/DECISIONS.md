@@ -381,3 +381,14 @@ Newest last. Each entry: context, decision, alternatives.
     catalogue's English gloss.
 - **Alternatives.** `wasm-bindgen` (new dependency); blocking input with
   `SharedArrayBuffer` (needs HTTP headers GitHub Pages cannot send).
+
+## D027 — WebAssembly recursion limit
+
+- **Context.** On Apple Silicon with Node 20, the host stack ran out before
+  Sapp reached 1000 calls. Evaluating default arguments adds hidden frames,
+  so even shorter call chains can exhaust the host stack.
+- **Decision.** Limit WebAssembly to 256 calls so programs can catch the
+  usual Sapp recursion error. Native builds retain the 1000-call limit.
+- **Alternatives.** Increasing Node's stack size only helps local tests.
+  The linker stack size controls linear memory and leaves the host stack
+  unchanged.

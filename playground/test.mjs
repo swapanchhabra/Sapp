@@ -104,6 +104,11 @@ test("runaway programs end", () => {
   assert.match(explain(deep.err, FILE), /^RecursionError: recursion too deep/);
 });
 
+test("recursion in a default argument raises a catchable Sapp error", () => {
+  const result = run("ਕਾਰਜ f(x=f()):\n    ਛੱਡੋ\nਕੋਸ਼ਿਸ਼:\n    f()\nਫੜੋ ਦੁਹਰਾਓ_ਗਲਤੀ:\n    ਲਿਖੋ(੧)\n");
+  assert.deepEqual([result.reason, result.code, result.out], ["done", 0, "1\n"]);
+});
+
 test("files live in memory", () => {
   const { out, err } = run(
     'ਨਾਲ ਖੋਲ੍ਹੋ("a.txt", "ਲ") ਵਜੋਂ ਫ:\n    ਫ.ਲਿਖੋ("ਕ")\nਨਾਲ ਖੋਲ੍ਹੋ("a.txt", "ਜ") ਵਜੋਂ ਫ:\n    ਫ.ਲਿਖੋ("ਖ")\n' +

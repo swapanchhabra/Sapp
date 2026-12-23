@@ -15,9 +15,25 @@ struct Kwargs {
 }
 
 impl Kwargs {
-    fn take(&mut self, p: Parameter) -> Option<Value> {
-        let i = self.items.iter().position(|(n, _)| p.matches(n))?;
-        Some(self.items.remove(i).1)
+    /// Bind one parameter, checking for duplicates before any I/O.
+    fn bind(
+        &mut self,
+        engine: &dyn Engine,
+        p: Parameter,
+        positional: Option<&Value>,
+    ) -> RResult<Option<Value>> {
+        let Some(i) = self.items.iter().position(|(n, _)| p.matches(n)) else {
+            return Ok(positional.cloned());
+        };
+        let (name, value) = self.items.remove(i);
+        if positional.is_some() || self.items.iter().any(|(n, _)| p.matches(n)) {
+            return fail(
+                engine,
+                Code::R0218,
+                &[("f", callable_name(&self.callee)), ("name", name)],
+            );
+        }
+        Ok(Some(value))
     }
 
     fn finish(self, engine: &dyn Engine) -> RResult<()> {
@@ -146,11 +162,11 @@ pub fn call_builtin(
     };
     match b {
         Builtin::Print => {
-            let sep = match kw.take(Parameter::PrintSep) {
+            let sep = match kw.bind(engine, Parameter::PrintSep, None)? {
                 None | Some(Value::None) => " ".to_owned(),
                 Some(v) => text_arg(engine, name, &v)?,
             };
-            let end = match kw.take(Parameter::PrintEnd) {
+            let end = match kw.bind(engine, Parameter::PrintEnd, None)? {
                 None | Some(Value::None) => "\n".to_owned(),
                 Some(v) => text_arg(engine, name, &v)?,
             };
@@ -164,10 +180,10 @@ pub fn call_builtin(
             Ok(Value::None)
         }
         Builtin::Input => {
-            let prompt = kw.take(Parameter::InputPrompt);
+            let prompt = kw.bind(engine, Parameter::InputPrompt, args.first())?;
             kw.finish(engine)?;
             expect_args(engine, name, &args, 0, 1)?;
-            if let Some(p) = args.first().or(prompt.as_ref()) {
+            if let Some(p) = prompt.as_ref() {
                 let p = to_str(engine, p)?;
                 write_out(engine, &p);
             }
@@ -210,32 +226,26 @@ pub fn call_builtin(
                 }
                 None => 0,
             };
-            Ok(Value::Int(Int::Small(n as i64)))
+            Ok(Value::Int(match i64::try_from(n) {
+                Ok(n) => Int::Small(n),
+                Err(_) => Int::from_big(n.into()),
+            }))
         }
         Builtin::Range => {
-            let start_kw = kw.take(Parameter::RangeStart);
-            let stop_kw = kw.take(Parameter::RangeStop);
-            let step_kw = kw.take(Parameter::RangeStep);
+            let mut start = kw.bind(engine, Parameter::RangeStart, args.first())?;
+            let mut stop = kw.bind(engine, Parameter::RangeStop, args.get(1))?;
+            let step = kw.bind(engine, Parameter::RangeStep, args.get(2))?;
             kw.finish(engine)?;
-            let mut pos = args.into_iter();
-            let (start, stop, step) = match (pos.next(), pos.next(), pos.next(), pos.next()) {
-                (Some(a), None, None, None) if start_kw.is_none() && stop_kw.is_none() => {
-                    (Value::int(0), a, step_kw.unwrap_or(Value::int(1)))
-                }
-                (Some(a), Some(b), None, None) => (a, b, step_kw.unwrap_or(Value::int(1))),
-                (Some(a), Some(b), Some(c), None) if step_kw.is_none() => (a, b, c),
-                (None, None, None, None) if stop_kw.is_some() => (
-                    start_kw.unwrap_or(Value::int(0)),
-                    stop_kw.unwrap_or(Value::int(0)),
-                    step_kw.unwrap_or(Value::int(1)),
-                ),
-                (Some(a), None, None, None) if start_kw.is_none() => (
-                    a,
-                    stop_kw.unwrap_or(Value::int(0)),
-                    step_kw.unwrap_or(Value::int(1)),
-                ),
-                _ => return Err(arg_count(engine, name, "1-3", 0)),
-            };
+            // A lone positional argument is the stop unless a stop was named.
+            if args.len() == 1 && stop.is_none() {
+                stop = start.take();
+            }
+            if args.len() > 3 {
+                return Err(arg_count(engine, name, "1-3", args.len()));
+            }
+            let start = start.unwrap_or(Value::int(0));
+            let stop = stop.ok_or_else(|| arg_count(engine, name, "1-3", 0))?;
+            let step = step.unwrap_or(Value::int(1));
             let (start, stop, step) = (
                 int_arg(engine, name, &start)?,
                 int_arg(engine, name, &stop)?,
@@ -279,10 +289,10 @@ pub fn call_builtin(
             Ok(Value::Bool(false))
         }
         Builtin::Sum => {
-            let start = kw.take(Parameter::SumStart);
+            let start = kw.bind(engine, Parameter::SumStart, args.get(1))?;
             kw.finish(engine)?;
             expect_args(engine, name, &args, 1, 2)?;
-            let mut total = args.get(1).cloned().or(start).unwrap_or(Value::int(0));
+            let mut total = start.unwrap_or(Value::int(0));
             let items = collect(engine, args.first().unwrap_or(&Value::None))?;
             for x in items {
                 total = binary(engine, sapp_syntax::ast::BinOp::Add, &total, &x)?;
@@ -332,15 +342,10 @@ pub fn call_builtin(
             match (args.first(), digits) {
                 (Some(Value::Int(i)), None) => Ok(Value::Int(i.clone())),
                 (Some(Value::Int(i)), Some(d)) if d >= 0 => Ok(Value::Int(i.clone())),
-                (Some(Value::Int(i)), Some(d)) => {
-                    let p = Int::Small(10)
-                        .pow(d.unsigned_abs())
-                        .unwrap_or(Int::Small(1));
-                    let x = i.to_f64().unwrap_or(0.0) / p.to_f64().unwrap_or(1.0);
-                    let r = round_half_even(x);
-                    let r = Int::from_f64(r).unwrap_or(Int::Small(0));
-                    Ok(Value::Int(r.mul(&p).unwrap_or(Int::Small(0))))
-                }
+                (Some(Value::Int(i)), Some(d)) => i
+                    .round_decimal(d.unsigned_abs())
+                    .map(Value::Int)
+                    .map_err(|_| error(engine, Code::R0226, &[])),
                 (Some(Value::Float(f)), None) => {
                     let r = round_half_even(*f);
                     match Int::from_f64(r) {
@@ -352,8 +357,11 @@ pub fn call_builtin(
                     if !f.is_finite() || d > 300 {
                         return Ok(Value::Float(*f));
                     }
+                    if d < -308 {
+                        return Ok(Value::Float(0.0_f64.copysign(*f)));
+                    }
                     if d < 0 {
-                        let p = 10f64.powi((-d).min(308) as i32);
+                        let p = 10f64.powi(-d as i32);
                         return Ok(Value::Float(round_half_even(f / p) * p));
                     }
                     let s = format!("{:.*}", d as usize, f);
@@ -369,10 +377,10 @@ pub fn call_builtin(
             }
         }
         Builtin::Enumerate => {
-            let start_kw = kw.take(Parameter::EnumerateStart);
+            let start_kw = kw.bind(engine, Parameter::EnumerateStart, args.get(1))?;
             kw.finish(engine)?;
             expect_args(engine, name, &args, 1, 2)?;
-            let start = match args.get(1).or(start_kw.as_ref()) {
+            let start = match start_kw.as_ref() {
                 Some(v) => int_arg(engine, name, v)?,
                 None => 0,
             };
@@ -406,11 +414,11 @@ pub fn call_builtin(
             ))
         }
         Builtin::Open => {
-            let mode = kw.take(Parameter::OpenMode);
+            let mode = kw.bind(engine, Parameter::OpenMode, args.get(1))?;
             kw.finish(engine)?;
             expect_args(engine, name, &args, 1, 2)?;
             let path = text_arg(engine, name, args.first().unwrap_or(&Value::None))?;
-            let mode = match args.get(1).or(mode.as_ref()) {
+            let mode = match mode.as_ref() {
                 None => "r".to_owned(),
                 Some(v) => text_arg(engine, name, v)?,
             };

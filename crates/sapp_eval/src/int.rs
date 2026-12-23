@@ -191,6 +191,25 @@ impl Int {
         Ok((Int::from_big(q), Int::from_big(r)))
     }
 
+    /// Round to a multiple of 10^places, breaking ties towards an even multiple.
+    pub fn round_decimal(&self, places: u64) -> Result<Int, IntError> {
+        // 10^places >= 2^(3*places). Avoid building an enormous divisor
+        // when even half of it is larger than the input.
+        if places > self.bits() / 3 {
+            return Ok(Int::Small(0));
+        }
+        let exponent = u32::try_from(places).map_err(|_| IntError::TooLarge)?;
+        let scale = BigInt::from(10).pow(exponent);
+        let n = self.to_big();
+        let mut q = &n / &scale;
+        let rem = n - &q * &scale;
+        let twice = rem.magnitude() << 1usize;
+        if &twice > scale.magnitude() || (&twice == scale.magnitude() && q.bit(0)) {
+            q += self.signum();
+        }
+        Int::check(q * scale)
+    }
+
     /// `a ** b` for `b >= 0`.
     pub fn pow(&self, exp: u64) -> Result<Int, IntError> {
         if let Int::Small(base) = self {

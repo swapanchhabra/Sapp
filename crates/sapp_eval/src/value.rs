@@ -91,6 +91,16 @@ pub struct Range {
 }
 
 impl Range {
+    // Equal sequences must also hash alike. Empty ranges have no first
+    // element, and a single element does not determine a step.
+    fn sequence_key(&self) -> (u64, i64, i64) {
+        match self.len() {
+            0 => (0, 0, 0),
+            1 => (1, self.start, 0),
+            n => (n, self.start, self.step),
+        }
+    }
+
     /// Number of values.
     pub fn len(&self) -> u64 {
         let (start, stop, step) = (self.start as i128, self.stop as i128, self.step as i128);
@@ -299,7 +309,7 @@ impl Value {
 
 /// Deepest container nesting compared structurally; deeper (or cyclic)
 /// structures fall back to identity.
-const EQ_DEPTH: usize = 400;
+pub(crate) const EQ_DEPTH: usize = 400;
 
 /// Value equality (`==`) for built-in types; identity for everything else.
 pub fn equal(a: &Value, b: &Value) -> bool {
@@ -338,10 +348,7 @@ fn eq_depth(a: &Value, b: &Value, depth: usize) -> bool {
             let (x, y) = (x.borrow(), y.borrow());
             x.len() == y.len() && x.iter().all(|(k, _)| y.get(k).is_some())
         }
-        (Value::Range(x), Value::Range(y)) => {
-            let (lx, ly) = (x.len(), y.len());
-            lx == ly && (lx == 0 || (x.start == y.start && (lx == 1 || x.step == y.step)))
-        }
+        (Value::Range(x), Value::Range(y)) => x.sequence_key() == y.sequence_key(),
         _ => a.is(b),
     }
 }
@@ -388,7 +395,7 @@ fn hash_into(v: &Value, h: &mut impl Hasher, depth: usize) -> Result<(), Unhasha
                 hash_into(x, h, depth + 1)?;
             }
         }
-        Value::Range(r) => (6u8, r.start, r.stop, r.step).hash(h),
+        Value::Range(r) => (6u8, r.sequence_key()).hash(h),
         Value::List(_) | Value::Dict(_) | Value::Set(_) => return Err(Unhashable),
         other => (7u8, identity(other)).hash(h),
     }

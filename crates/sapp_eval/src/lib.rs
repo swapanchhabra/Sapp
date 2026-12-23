@@ -59,6 +59,11 @@ impl Repl {
         }
     }
 
+    /// Reads a command from the same buffered input used by the program.
+    pub fn read_line(&mut self, line: &mut String) -> std::io::Result<usize> {
+        self.interp.rt().input.borrow_mut().read_line(line)
+    }
+
     /// Runs one chunk. A lone expression's value is returned for display.
     /// Errors (compile-time or uncaught) come back as rendered text.
     pub fn feed(&mut self, code: &str) -> Result<Option<String>, String> {

@@ -298,7 +298,8 @@ Everything else is true, the same as Python.
   defined. This removes Python's shared-mutable-default bug
   (`ਕਾਰਜ f(x=[])`). **🔎 REVIEW**
 - A function without `ਮੋੜੋ` returns `ਖਾਲੀ`.
-- Maximum call depth (default 1000) raises `ਦੁਹਰਾਓ_ਗਲਤੀ` instead of crashing the engine.
+- Reaching the maximum call depth raises `ਦੁਹਰਾਓ_ਗਲਤੀ`. The limit is 1000
+  for the native CLI and 256 for the WebAssembly playground.
 
 ### 5.8 Classes
 - Single inheritance in v0.1: `ਸ਼੍ਰੇਣੀ ਕੁੱਤਾ(ਜਾਨਵਰ):`.

@@ -28,8 +28,12 @@ pub fn dispatch(args: &[String]) -> u8 {
             out(&line(&fill(VERSION, &[("version", version)])));
             OK
         }
-        (Some("run" | "ਚਲਾਓ"), Some("--vm"), Some(file)) => run(file, Engine::Vm),
-        (Some("run" | "ਚਲਾਓ"), Some("--eval"), Some(file)) => run(file, Engine::Eval),
+        (Some("run" | "ਚਲਾਓ"), Some("--vm"), Some(file)) if it.len() == 0 => {
+            run(file, Engine::Vm)
+        }
+        (Some("run" | "ਚਲਾਓ"), Some("--eval"), Some(file)) if it.len() == 0 => {
+            run(file, Engine::Eval)
+        }
         (Some("run" | "ਚਲਾਓ"), Some("--vm" | "--eval"), None) => usage_error(),
         (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file, Engine::default()),
         (Some("repl"), None, _) => repl(),
@@ -166,11 +170,8 @@ fn run(path: &str, engine: Engine) -> u8 {
 /// Interactive mode: a line ending in `:` starts a block that ends at an
 /// empty line.
 fn repl() -> u8 {
-    use std::io::BufRead;
-    let input = Box::new(std::io::BufReader::new(std::io::stdin()));
+    let input = Box::new(std::io::stdin().lock());
     let mut session = sapp_eval::Repl::new(Box::new(std::io::stdout()), input);
-    let stdin = std::io::stdin();
-    let mut lines = stdin.lock().lines();
     let mut chunk = String::new();
     loop {
         out(if chunk.is_empty() {
@@ -178,12 +179,13 @@ fn repl() -> u8 {
         } else {
             "...  "
         });
-        let Some(Ok(text)) = lines.next() else {
+        let mut text = String::new();
+        if matches!(session.read_line(&mut text), Ok(0) | Err(_)) {
             out("\n");
             return OK;
-        };
+        }
         let in_block = !chunk.is_empty();
-        chunk.push_str(&text);
+        chunk.push_str(text.trim_end_matches(['\r', '\n']));
         chunk.push('\n');
         if (in_block && !text.trim().is_empty()) || (!in_block && text.trim_end().ends_with(':')) {
             continue;
