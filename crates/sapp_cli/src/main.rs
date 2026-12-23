@@ -5,8 +5,6 @@
 //! catalogue (DECISIONS D017). Exit codes follow SPEC §7.2.
 
 #![forbid(unsafe_code)]
-// This binary's job is to write to the terminal.
-#![allow(clippy::print_stdout, clippy::print_stderr)]
 
 mod commands;
 mod json;

@@ -344,3 +344,17 @@ Newest last. Each entry: context, decision, alternatives.
     `sapp_vm`), a hosted docs site, the license, and publishing the release.
 - **Alternatives.** An AST-based formatter (loses comments); `tower-lsp` /
   `lsp-server` crates (new dependencies).
+
+## D025 — Command-line output and incomplete commands
+
+- **Context.** `print!` panics when the reader closes the pipe
+  (`sapp help | head`), which breaks golden rule 4. The CLI also reported
+  `sapp run` without a file as an unknown command, and had no `--version`.
+- **Decision.** The CLI writes only through `commands::out` / `commands::err`,
+  which ignore a closed pipe; the crate-wide exemption from the
+  `print_stdout` / `print_stderr` lints (D002) is gone, so `print!` cannot come
+  back. A known command with missing or extra arguments prints the help to
+  stderr and exits with 2. `sapp --version` (`-V`, `version`) prints
+  `ਸੱਪ (Sapp) 0.1.0`. 🔎 REVIEW the word ਸੰਸਕਰਣ (version) in the help text.
+- **Alternatives.** Restoring the default SIGPIPE behaviour (needs `unsafe` and
+  is Unix-only).

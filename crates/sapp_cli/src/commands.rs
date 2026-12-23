@@ -1,6 +1,6 @@
 //! Subcommands of `sapp`.
 
-use sapp_diag::catalogue::USAGE;
+use sapp_diag::catalogue::{fill, FMT_DONE, FMT_NEEDED, USAGE, VERSION};
 use sapp_diag::{Code, Diagnostic};
 use sapp_syntax::SourceFile;
 use std::io::Write;
@@ -20,22 +20,36 @@ pub fn dispatch(args: &[String]) -> u8 {
     let mut it = args.iter().map(String::as_str);
     match (it.next(), it.next(), it.next()) {
         (None, ..) | (Some("help" | "ਮਦਦ" | "--help" | "-h"), None, _) => {
-            print!("{USAGE}");
+            out(USAGE);
+            OK
+        }
+        (Some("version" | "--version" | "-V"), None, _) => {
+            let version = env!("CARGO_PKG_VERSION").to_string();
+            out(&line(&fill(VERSION, &[("version", version)])));
             OK
         }
         (Some("run" | "ਚਲਾਓ"), Some("--vm"), Some(file)) => run(file, Engine::Vm),
         (Some("run" | "ਚਲਾਓ"), Some("--eval"), Some(file)) => run(file, Engine::Eval),
+        (Some("run" | "ਚਲਾਓ"), Some("--vm" | "--eval"), None) => usage_error(),
         (Some("run" | "ਚਲਾਓ"), Some(file), None) => run(file, Engine::default()),
         (Some("repl"), None, _) => repl(),
         (Some("lsp"), None, _) => crate::lsp::serve(),
         (Some(file), None, _) if file.ends_with(".sapp") => run(file, Engine::default()),
         (Some("tokens"), Some(file), None) => tokens(file),
         (Some("ast"), Some(file), None) => ast(file),
+        // A known command with missing or extra arguments.
+        (Some("run" | "ਚਲਾਓ" | "tokens" | "ast" | "repl" | "lsp"), ..) => usage_error(),
         (Some(cmd), ..) => {
-            eprintln!("{}", plain(&Diagnostic::new(Code::E0302).arg("cmd", cmd)));
+            err(&line(&plain(&Diagnostic::new(Code::E0302).arg("cmd", cmd))));
             COMPILE_ERROR
         }
     }
+}
+
+/// Shows the help on stderr, for a command that is missing its arguments.
+fn usage_error() -> u8 {
+    err(USAGE);
+    COMPILE_ERROR
 }
 
 /// A diagnostic without a source location.
@@ -48,21 +62,34 @@ pub fn load(path: &str) -> Result<SourceFile, u8> {
     let bytes = match std::fs::read(path) {
         Ok(b) => b,
         Err(_) => {
-            eprintln!("{}", plain(&Diagnostic::new(Code::E0301).arg("file", path)));
+            err(&line(&plain(
+                &Diagnostic::new(Code::E0301).arg("file", path),
+            )));
             return Err(COMPILE_ERROR);
         }
     };
     SourceFile::from_bytes(path, &bytes).map_err(|e| {
-        eprint!("{}", e.diagnostic.render(&e.file));
+        err(&e.diagnostic.render(&e.file));
         COMPILE_ERROR
     })
 }
 
 /// Writes to stdout, ignoring a closed pipe (`sapp tokens f | head`).
+/// Used instead of `print!`, which panics when the reader has gone away.
 pub fn out(text: &str) {
     let mut stdout = std::io::stdout().lock();
     let _ = stdout.write_all(text.as_bytes());
     let _ = stdout.flush();
+}
+
+/// Writes to stderr, ignoring a closed pipe; the counterpart of [`out`].
+pub fn err(text: &str) {
+    let _ = std::io::stderr().lock().write_all(text.as_bytes());
+}
+
+/// `text` with a line break at the end.
+fn line(text: &str) -> String {
+    format!("{text}\n")
 }
 
 fn tokens(path: &str) -> u8 {
@@ -76,7 +103,7 @@ fn tokens(path: &str) -> u8 {
             OK
         }
         Err(d) => {
-            eprint!("{}", d.render(&src));
+            err(&d.render(&src));
             COMPILE_ERROR
         }
     }
@@ -93,7 +120,7 @@ fn ast(path: &str) -> u8 {
             OK
         }
         Err(d) => {
-            eprint!("{}", d.render(&src));
+            err(&d.render(&src));
             COMPILE_ERROR
         }
     }
@@ -117,7 +144,7 @@ fn run(path: &str, engine: Engine) -> u8 {
     let module = match sapp_syntax::compile(&src) {
         Ok(m) => m,
         Err(d) => {
-            eprint!("{}", d.render(&*src));
+            err(&d.render(&*src));
             return COMPILE_ERROR;
         }
     };
@@ -130,7 +157,7 @@ fn run(path: &str, engine: Engine) -> u8 {
     match result {
         Ok(()) => OK,
         Err(trace) => {
-            eprint!("{trace}");
+            err(&trace.to_string());
             RUNTIME_ERROR
         }
     }
@@ -140,36 +167,31 @@ fn run(path: &str, engine: Engine) -> u8 {
 /// empty line.
 fn repl() -> u8 {
     use std::io::BufRead;
-    let out = Box::new(std::io::stdout());
     let input = Box::new(std::io::BufReader::new(std::io::stdin()));
-    let mut session = sapp_eval::Repl::new(out, input);
+    let mut session = sapp_eval::Repl::new(Box::new(std::io::stdout()), input);
     let stdin = std::io::stdin();
     let mut lines = stdin.lock().lines();
     let mut chunk = String::new();
     loop {
-        print!(
-            "{}",
-            if chunk.is_empty() {
-                "ਸੱਪ> "
-            } else {
-                "...  "
-            }
-        );
-        let _ = std::io::stdout().flush();
-        let Some(Ok(line)) = lines.next() else {
-            println!();
+        out(if chunk.is_empty() {
+            "ਸੱਪ> "
+        } else {
+            "...  "
+        });
+        let Some(Ok(text)) = lines.next() else {
+            out("\n");
             return OK;
         };
         let in_block = !chunk.is_empty();
-        chunk.push_str(&line);
+        chunk.push_str(&text);
         chunk.push('\n');
-        if (in_block && !line.trim().is_empty()) || (!in_block && line.trim_end().ends_with(':')) {
+        if (in_block && !text.trim().is_empty()) || (!in_block && text.trim_end().ends_with(':')) {
             continue;
         }
         match session.feed(&chunk) {
-            Ok(Some(v)) => println!("{v}"),
+            Ok(Some(v)) => out(&line(&v.to_string())),
             Ok(None) => {}
-            Err(e) => eprint!("{e}"),
+            Err(e) => err(&e.to_string()),
         }
         chunk.clear();
     }
@@ -177,13 +199,15 @@ fn repl() -> u8 {
 
 /// `sapp fmt [--check] files…`: exit 1 with `--check` if any file would change.
 fn fmt(args: &[String]) -> u8 {
-    use sapp_diag::catalogue::{fill, FMT_DONE, FMT_NEEDED};
     let check = args.first().map(String::as_str) == Some("--check");
     let files = if check {
         args.get(1..).unwrap_or_default()
     } else {
         args
     };
+    if files.is_empty() {
+        return usage_error();
+    }
     let mut status = OK;
     for path in files {
         let src = match load(path) {
@@ -193,7 +217,7 @@ fn fmt(args: &[String]) -> u8 {
         let formatted = match sapp_syntax::format_source(&src) {
             Ok(f) => f,
             Err(d) => {
-                eprint!("{}", d.render(&src));
+                err(&d.render(&src));
                 return COMPILE_ERROR;
             }
         };
@@ -202,15 +226,13 @@ fn fmt(args: &[String]) -> u8 {
         }
         let msg = |t: &str| fill(t, &[("file", path.clone())]);
         if check {
-            println!("{}", msg(FMT_NEEDED));
+            out(&line(&msg(FMT_NEEDED)));
             status = RUNTIME_ERROR;
         } else if std::fs::write(path, formatted).is_ok() {
-            println!("{}", msg(FMT_DONE));
+            out(&line(&msg(FMT_DONE)));
         } else {
-            eprintln!(
-                "{}",
-                plain(&Diagnostic::new(Code::E0301).arg("file", path.as_str()))
-            );
+            let d = Diagnostic::new(Code::E0301).arg("file", path.as_str());
+            err(&line(&plain(&d)));
             return COMPILE_ERROR;
         }
     }

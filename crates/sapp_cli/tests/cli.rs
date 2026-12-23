@@ -62,6 +62,74 @@ fn exit_codes() {
 }
 
 #[test]
+fn version() {
+    let d = temp_dir("version");
+    for flag in ["--version", "-V", "version"] {
+        let (code, out, err) = sapp(&d, &[flag]);
+        assert_eq!((code, err.as_str()), (0, ""), "{flag}");
+        assert_eq!(
+            out,
+            format!("ਸੱਪ (Sapp) {}\n", env!("CARGO_PKG_VERSION")),
+            "{flag}"
+        );
+    }
+}
+
+/// A known command with missing arguments shows the help, not "unknown command".
+#[test]
+fn incomplete_commands_show_usage() {
+    let d = temp_dir("usage");
+    for args in [
+        &["run"][..],
+        &["run", "--eval"],
+        &["tokens"],
+        &["ast"],
+        &["fmt"],
+        &["fmt", "--check"],
+    ] {
+        let (code, out, err) = sapp(&d, args);
+        assert_eq!((code, out.as_str()), (2, ""), "{args:?}");
+        assert!(err.contains("sapp run"), "{args:?}: {err}");
+        assert!(!err.contains("E0302"), "{args:?}: {err}");
+    }
+}
+
+/// `sapp … | head` closes our stdout early; that must not be a crash.
+#[test]
+fn closed_stdout_is_not_a_panic() {
+    use std::io::Write;
+    let d = temp_dir("pipe");
+    std::fs::write(d.join("ok.sapp"), "ਲਿਖੋ(੧)\n").unwrap();
+    std::fs::write(d.join("messy.sapp"), "ਕ=੧\n").unwrap();
+    for args in [
+        &["help"][..],
+        &["version"],
+        &["repl"],
+        &["run", "ok.sapp"],
+        &["tokens", "ok.sapp"],
+        &["fmt", "messy.sapp"],
+    ] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_sapp"))
+            .args(args)
+            .current_dir(&d)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        // The read end goes away before the child is given any input.
+        drop(child.stdout.take());
+        let mut stdin = child.stdin.take().unwrap();
+        let _ = stdin.write_all("੧ + ੧\n੨ + ੨\n".as_bytes());
+        drop(stdin);
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(!err.contains("panicked"), "{args:?}: {err}");
+        assert_ne!(out.status.code(), Some(70), "{args:?}");
+    }
+}
+
+#[test]
 fn files_and_with() {
     let d = temp_dir("files");
     std::fs::write(

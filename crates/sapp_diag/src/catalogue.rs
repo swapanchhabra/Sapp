@@ -279,6 +279,9 @@ pub const FMT_NEEDED: &str = "{file}: ਫਾਰਮੈਟ ਕਰਨ ਦੀ ਲੋ
 /// `sapp fmt`: a file was rewritten (🔎 REVIEW).
 pub const FMT_DONE: &str = "{file}: ਫਾਰਮੈਟ ਕੀਤੀ";
 
+/// `sapp --version`.
+pub const VERSION: &str = "ਸੱਪ (Sapp) {version}";
+
 /// Help text of the `sapp` command (🔎 REVIEW wording).
 pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗਰਾਮਿੰਗ ਭਾਸ਼ਾ
 
@@ -292,6 +295,7 @@ pub const USAGE: &str = "ਸੱਪ (Sapp) — ਪੰਜਾਬੀ ਪ੍ਰੋਗ
   sapp lsp                  ਸੰਪਾਦਕਾਂ ਲਈ ਭਾਸ਼ਾ ਸਰਵਰ (language server)
   sapp repl                 ਗੱਲਬਾਤੀ ਢੰਗ
   sapp help                 ਇਹ ਮਦਦ
+  sapp --version            ਸੰਸਕਰਣ ਵਿਖਾਓ
 
 ਨਿਕਾਸ ਕੋਡ: 0 ਸਫਲ, 1 ਚੱਲਦੇ ਸਮੇਂ ਗਲਤੀ, 2 ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਗਲਤੀ
 ";

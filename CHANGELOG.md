@@ -17,12 +17,14 @@ First version of Sapp, built in ten execution phases (`docs/ROADMAP.md`).
 
 ### Tools
 - `sapp run` (bytecode VM; `--eval` for the reference interpreter),
-  `sapp repl`, `sapp tokens`, `sapp ast`, `sapp fmt`, `sapp lsp`.
+  `sapp repl`, `sapp tokens`, `sapp ast`, `sapp fmt`, `sapp lsp`,
+  `sapp --version`.
 - VS Code extension (`editors/vscode`): highlighting, diagnostics,
   formatting, hover.
 - Every user-facing message is Punjabi with a stable code (`docs/errors.md`).
 
 ### Quality
-- ~280 conformance tests run on both engines (differential testing) and
-  again with garbage collection every 50 allocations; property tests;
+- Over 200 conformance test programs; those that run do so on both engines
+  (differential testing), and again with garbage collection every 50
+  allocations; property tests;
   cargo-fuzz targets for lexer and parser.
