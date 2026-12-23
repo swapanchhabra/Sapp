@@ -1,10 +1,11 @@
 name: Pages
 
 # Publishes the documentation (README, SPEC, docs/, CHANGELOG) and the
-# playground (under /playground/) to GitHub Pages whenever the default branch changes. Does nothing until Pages is
+# playground (under /playground/) to GitHub Pages whenever main changes. Does nothing until Pages is
 # enabled once: Settings → Pages → Source: GitHub Actions.
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event.repository.has_pages && github.ref_name == github.event.repository.default_branch
+    if: github.event.repository.has_pages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
