@@ -196,6 +196,37 @@ fn reads_input() {
     assert_eq!(String::from_utf8_lossy(&out.stdout), "42\n");
 }
 
+/// Text printed before a question must be visible while the program waits.
+#[test]
+fn output_is_flushed_before_reading_input() {
+    use std::io::{Read, Write};
+    let d = temp_dir("flush");
+    std::fs::write(d.join("q.sapp"), "ਲਿਖੋ(\"ਨਾਮ?\")\nਲਿਖੋ(ਪੁੱਛੋ())\n").unwrap();
+    for engine in ["--vm", "--eval"] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_sapp"))
+            .args(["run", engine, "q.sapp"])
+            .current_dir(&d)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = child.stdout.take().unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut question = vec![0; "ਨਾਮ?\n".len()];
+            let _ = stdout.read_exact(&mut question);
+            let _ = tx.send(question);
+        });
+        let question = rx.recv_timeout(std::time::Duration::from_secs(10));
+        // Answer either way, so that a failure does not leave a process behind.
+        let _ = stdin.write_all("ਜੱਸ\n".as_bytes());
+        drop(stdin);
+        let _ = child.wait();
+        assert_eq!(question.unwrap(), "ਨਾਮ?\n".as_bytes(), "{engine}");
+    }
+}
+
 #[test]
 fn language_server_round_trip() {
     use std::io::{BufRead, BufReader, Read, Write};

@@ -170,8 +170,9 @@ pub fn call_builtin(
             if let Some(p) = args.first().or(prompt.as_ref()) {
                 let p = to_str(engine, p)?;
                 write_out(engine, &p);
-                let _ = engine.rt().out.borrow_mut().flush();
             }
+            // Whatever was printed so far must be visible while we wait.
+            let _ = engine.rt().out.borrow_mut().flush();
             let mut line = String::new();
             let read = engine.rt().input.borrow_mut().read_line(&mut line);
             match read {

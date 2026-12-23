@@ -158,6 +158,7 @@ pub fn call_member(engine: &mut dyn Engine, f: ModuleMember, args: Vec<Value>) -
             if !(0.0..=1.0e7).contains(&x) {
                 return Err(domain(engine, f));
             }
+            let _ = engine.rt().out.borrow_mut().flush();
             std::thread::sleep(std::time::Duration::from_secs_f64(x));
             Ok(Value::None)
         }
