@@ -44,5 +44,6 @@ useful commands:
 ```bash
 scripts/bench.sh                                      # benchmarks (docs/benchmarks.md)
 cargo +nightly fuzz run parser -- -max_total_time=60  # fuzzing
-playground/build.sh && node --test playground/test.mjs  # playground
+playground/build.sh && node --test playground/test.mjs  # playground tests
+python3 -m http.server -d playground                  # playground at localhost:8000
 ```

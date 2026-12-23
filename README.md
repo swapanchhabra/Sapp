@@ -12,7 +12,12 @@ function and error message is in Punjabi, written in the Gurmukhi script. It
 does not translate to Python or need Python installed: it has its own lexer,
 parser, bytecode compiler and virtual machine.
 
-## Try it
+**[Try it in your browser →](https://swapanchhabra.github.io/sapp/playground/)**
+Nothing to install. Type `print` or `likho` in English letters and it writes
+`ਲਿਖੋ` for you; there is an on-screen Gurmukhi keyboard too, and every error is
+also explained in English.
+
+## Install it
 
 You need [Rust](https://rustup.rs).
 
@@ -30,15 +35,6 @@ Or type `sapp repl` and experiment:
 ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਦੁਨੀਆ!
 ਸੱਪ> ੨ ** ੧੦੦
 1267650600228229401496703205376
-```
-
-Prefer a browser? The [playground](playground) runs Sapp on a web page. Type
-`print` or `likho` in English letters and it writes `ਲਿਖੋ` for you; there is an
-on-screen Gurmukhi keyboard too, and every error is also explained in English.
-
-```bash
-playground/build.sh
-python3 -m http.server -d playground   # then open http://localhost:8000
 ```
 
 ## Read it, even without Punjabi
@@ -100,6 +96,8 @@ becomes "from math, bring root":
   exceptions, modules, files, integers of any size, lists, dicts, sets.
 - **The tools:** interactive prompt, code formatter, language server and a
   [VS Code extension](editors/vscode) with highlighting, live errors and hover help.
+- **The [playground](playground):** Sapp compiled to WebAssembly, running entirely
+  in the browser.
 - **The documents:** a [specification](SPEC.md), a [guide](docs/guide.md),
   a [built-ins reference](docs/builtins.md) and an [error index](docs/errors.md).
 
