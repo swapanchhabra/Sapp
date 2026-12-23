@@ -7,7 +7,7 @@
 
 `ਨਮਸਤੇ.sapp` ਨਾਂ ਦੀ ਫ਼ਾਈਲ ਬਣਾਓ:
 
-```
+```sapp
 ਲਿਖੋ("ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਦੁਨੀਆ!")
 ```
 
@@ -17,7 +17,7 @@
 
 ## 2. ਮੁੱਲ ਅਤੇ ਕਿਸਮਾਂ
 
-```
+```sapp
 ਉਮਰ = ੨੫              # ਪੂਰਨ (ਗੁਰਮੁਖੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਅੰਕ)
 ਕੱਦ = 1.75             # ਦਸ਼ਮਲਵ
 ਨਾਮ = "ਹਰਪ੍ਰੀਤ"        # ਲਿਖਤ
@@ -40,7 +40,7 @@ a number: `ਸੱਚ + ੧` is an error.*
 
 ## 3. ਸ਼ਰਤਾਂ ਅਤੇ ਚੱਕਰ
 
-```
+```sapp
 ਜੇ ਉਮਰ < ੧੮:
     ਲਿਖੋ("ਨਾਬਾਲਗ")
 ਨਹੀਂ ਤਾਂ ਜੇ ਉਮਰ < ੬੦:
@@ -66,7 +66,7 @@ Phrase keywords such as `ਨਹੀਂ ਤਾਂ` must stay on one line.*
 
 ## 4. ਕਾਰਜ
 
-```
+```sapp
 ਕਾਰਜ ਜੋੜੋ_ਦੋ(ਕ, ਖ=੧੦):
     ਮੋੜੋ ਕ + ਖ
 
@@ -83,7 +83,7 @@ evaluated at every call (unlike Python), so mutable defaults are safe.*
 
 ## 5. ਸ਼੍ਰੇਣੀਆਂ
 
-```
+```sapp
 ਸ਼੍ਰੇਣੀ ਜਾਨਵਰ:
     ਕਾਰਜ __ਸ਼ੁਰੂ__(ਆਪ, ਨਾਮ):
         ਆਪ.ਨਾਮ = ਨਾਮ
@@ -105,7 +105,7 @@ evaluated at every call (unlike Python), so mutable defaults are safe.*
 
 ## 6. ਗਲਤੀਆਂ
 
-```
+```sapp
 ਕੋਸ਼ਿਸ਼:
     ਲਿਖੋ(੧੦ / ੦)
 ਫੜੋ ਸਿਫ਼ਰ_ਭਾਗ_ਗਲਤੀ ਵਜੋਂ ਗ:
@@ -126,7 +126,7 @@ exceptions inherit from `ਗਲਤੀ`. Uncaught errors print a Punjabi tracebac
 
 ## 7. ਮੋਡੀਊਲ ਅਤੇ ਫ਼ਾਈਲਾਂ
 
-```
+```sapp
 ਗਣਿਤ ਤੋਂ ਲਿਆਓ ਜੜ੍ਹ, ਪਾਈ
 ਲਿਖੋ(ਜੜ੍ਹ(੧੬), ਪਾਈ)
 

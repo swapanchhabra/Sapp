@@ -56,6 +56,27 @@ fn examples_run_without_errors() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// Every ```sapp block in the documentation must compile, so the first code
+/// a visitor copies is never broken.
+#[test]
+fn documentation_code_compiles() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    for doc in ["README.md", "SPEC.md", "docs/guide.md"] {
+        let text = std::fs::read_to_string(root.join(doc)).expect("read document");
+        let text = text.replace("\r\n", "\n");
+        let mut blocks = 0;
+        for part in text.split("```sapp\n").skip(1) {
+            let code = part.split("```").next().unwrap_or_default();
+            let src = sapp_syntax::SourceFile::new(doc, code);
+            if let Err(d) = sapp_syntax::compile(&src) {
+                panic!("{doc}: {}\nin:\n{code}", d.short(&src));
+            }
+            blocks += 1;
+        }
+        assert!(blocks > 0, "{doc}: no ```sapp blocks found");
+    }
+}
+
 /// The whole suite again, collecting garbage every 50 allocations: the
 /// collector must never free anything a program can still reach.
 #[test]

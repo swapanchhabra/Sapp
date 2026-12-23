@@ -461,7 +461,7 @@ The complete, current list (including codes added during implementation) is
 
 ## Appendix A — Example
 
-```
+```sapp
 ਗਣਿਤ ਤੋਂ ਲਿਆਓ ਜੜ੍ਹ
 
 ਸ਼੍ਰੇਣੀ ਗੋਲਾ:
