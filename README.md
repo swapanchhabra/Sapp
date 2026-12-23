@@ -12,7 +12,7 @@ function and error message is in Punjabi, written in the Gurmukhi script. It
 does not translate to Python or need Python installed: it has its own lexer,
 parser, bytecode compiler and virtual machine.
 
-**[Try it in your browser →](https://swapanchhabra.github.io/sapp/playground/)**
+**[Try it in your browser →](https://swapanchhabra.github.io/Sapp/playground/)**
 Nothing to install. Type `print` or `likho` in English letters and it writes
 `ਲਿਖੋ` for you; there is an on-screen Gurmukhi keyboard too, and every error is
 also explained in English.
