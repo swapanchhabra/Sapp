@@ -358,3 +358,26 @@ Newest last. Each entry: context, decision, alternatives.
   `ਸੱਪ (Sapp) 0.1.0`. 🔎 REVIEW the word ਸੰਸਕਰਣ (version) in the help text.
 - **Alternatives.** Restoring the default SIGPIPE behaviour (needs `unsafe` and
   is Unix-only).
+
+## D026 — Playground: the CLI as WebAssembly, no new dependencies
+
+- **Context.** Roadmap phase 6 asks for a WebAssembly playground. `wasm-bindgen`
+  is not an allowed dependency and `unsafe` FFI is not allowed outside `sapp_vm`.
+- **Decision.**
+  - The same `sapp_cli` is compiled for `wasm32-wasip1`, and a small WASI host
+    in JavaScript (`playground/wasi.js`) gives it arguments, input, output and
+    an in-memory folder. The only Rust change is that `main` does not start a
+    thread on that target. The page uses no JavaScript packages.
+  - **Input.** A page cannot block while a program waits for `ਪੁੱਛੋ`, so the
+    program stops there, the page asks, and the program runs again from the
+    start with the answers so far. Programs that read the clock may therefore
+    see a new time after each answer.
+  - **Typing help.** Words typed in English letters are matched against the
+    `id` and `roman` fields of `keywords.toml`, then transliterated by rule.
+    `playground/words.js` is generated from `keywords.toml` and the diagnostic
+    catalogue (`sapp_syntax::playground`) and checked by a test.
+  - The page itself is in English with Punjabi labels, because its visitors may
+    not read Gurmukhi. Sapp's own messages stay Punjabi, followed by the
+    catalogue's English gloss.
+- **Alternatives.** `wasm-bindgen` (new dependency); blocking input with
+  `SharedArrayBuffer` (needs HTTP headers GitHub Pages cannot send).

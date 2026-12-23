@@ -32,6 +32,15 @@ Or type `sapp repl` and experiment:
 1267650600228229401496703205376
 ```
 
+Prefer a browser? The [playground](playground) runs Sapp on a web page. Type
+`print` or `likho` in English letters and it writes `ਲਿਖੋ` for you; there is an
+on-screen Gurmukhi keyboard too, and every error is also explained in English.
+
+```bash
+playground/build.sh
+python3 -m http.server -d playground   # then open http://localhost:8000
+```
+
 ## Read it, even without Punjabi
 
 The first few words are enough to follow most programs:
@@ -112,8 +121,8 @@ source ──> normalizer ──> lexer ──> parser ──┬──> bytecode
 - **Bad input must never crash it.** Panic-prone Rust is a lint error in the
   whole workspace, and the lexer and parser are fuzzed.
 - **One source of truth for words.** Every Punjabi keyword lives in
-  [`keywords.toml`](keywords.toml). The lexer tables, VS Code highlighting and
-  built-ins reference are generated from it.
+  [`keywords.toml`](keywords.toml). The lexer tables, VS Code highlighting,
+  built-ins reference and playground word list are generated from it.
 
 The reasoning behind each choice is in the [design decisions log](docs/DECISIONS.md).
 

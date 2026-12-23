@@ -49,7 +49,6 @@ struct ParameterEntry {
     id: String,
     builtin: String,
     canonical: String,
-    #[allow(dead_code)]
     roman: String,
     #[serde(default)]
     review: bool,
@@ -62,7 +61,6 @@ struct MethodEntry {
     type_: String,
     id: String,
     canonical: String,
-    #[allow(dead_code)]
     roman: String,
     #[serde(default)]
     review: bool,
@@ -74,7 +72,6 @@ struct MemberEntry {
     module: String,
     id: String,
     canonical: String,
-    #[allow(dead_code)]
     roman: String,
     #[serde(default)]
     review: bool,
@@ -484,7 +481,50 @@ fn generate(file: &File, errors: &mut Errors) -> String {
         &special,
     );
     code.push_str(&extra);
+    emit_words(&mut code, file);
     code
+}
+
+/// One flat table of every name, for tools that need the romanized spelling
+/// (the playground's typing help).
+fn emit_words(w: &mut String, file: &File) {
+    let _ = writeln!(w, "\n/// Every name in `keywords.toml`.");
+    let _ = writeln!(w, "pub const WORDS: &[Word] = &[");
+    let mut row = |kind: &str, owner: &str, id: &str, canonical: &str, roman: &str| {
+        let canonical = nfc(canonical);
+        let _ = writeln!(
+            w,
+            "    Word {{ kind: WordKind::{kind}, owner: {owner:?}, id: {id:?}, \
+             canonical: {canonical:?}, roman: {roman:?} }},"
+        );
+    };
+    for k in &file.keyword {
+        row("Keyword", "", &k.id, &k.canonical, &k.roman);
+    }
+    for (kind, names) in [
+        ("Builtin", &file.builtin),
+        ("Type", &file.type_),
+        ("SpecialMethod", &file.special_method),
+        ("Module", &file.module),
+    ] {
+        for n in names {
+            row(kind, "", &n.id, &n.canonical, &n.roman);
+        }
+    }
+    for e in &file.exception {
+        // Exceptions have a Python name instead of a romanized spelling.
+        row("Exception", "", &e.python, &e.canonical, "");
+    }
+    for p in &file.parameter {
+        row("Parameter", &p.builtin, &p.id, &p.canonical, &p.roman);
+    }
+    for m in &file.method {
+        row("Method", &m.type_, &m.id, &m.canonical, &m.roman);
+    }
+    for m in &file.module_member {
+        row("ModuleMember", &m.module, &m.id, &m.canonical, &m.roman);
+    }
+    let _ = writeln!(w, "];");
 }
 
 fn names(entries: &[NameEntry], what: &str, errors: &mut Errors) -> Vec<Name> {

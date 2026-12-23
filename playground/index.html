@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try ਸੱਪ (Sapp): write code in Punjabi</title>
+<meta name="description" content="Write and run programs in Punjabi, in your browser. Type in English letters and get Gurmukhi.">
+<meta property="og:title" content="Try ਸੱਪ (Sapp): write code in Punjabi">
+<meta property="og:description" content="Write and run programs in Punjabi, in your browser. Type in English letters and get Gurmukhi.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/swapanchhabra/sapp/HEAD/docs/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f0b429">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1a2e'/><path d='M8 23c4 3 9 1 8-3s-8-3-7-7 7-5 13-2' fill='none' stroke='%23f0b429' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 lang="pa">ਸੱਪ</h1>
+  <p>Write code in Punjabi. <span class="extra">Type in English letters, get Gurmukhi.</span></p>
+  <nav>
+    <a href="https://github.com/swapanchhabra/sapp">GitHub</a>
+    <a href="https://github.com/swapanchhabra/sapp/blob/HEAD/docs/guide.md">Guide</a>
+  </nav>
+</header>
+
+<main>
+  <section class="write" aria-label="Program">
+    <div class="bar">
+      <button id="run" class="primary" title="Ctrl + Enter"><span lang="pa">ਚਲਾਓ</span> Run</button>
+      <label class="pick"><span class="hidden">Load an example</span>
+        <select id="examples"><option value="">Examples</option></select>
+      </label>
+      <button id="format" title="Tidy the spacing and spelling">Format</button>
+      <button id="share">Share</button>
+    </div>
+
+    <div class="editor" id="editor">
+      <div class="page">
+        <pre id="paint" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off"
+          aria-label="Program" aria-describedby="typing-help"></textarea>
+      </div>
+    </div>
+    <ul id="suggestions" role="listbox" aria-label="Gurmukhi spellings" hidden></ul>
+
+    <div class="bar typing">
+      <label class="switch"><input type="checkbox" id="phonetic" checked>
+        <span>English letters to <span lang="pa">ਗੁਰਮੁਖੀ</span></span></label>
+      <button id="keyboard-toggle" aria-expanded="false" aria-controls="keyboard">Keyboard</button>
+    </div>
+    <p id="typing-help">Type <kbd>print</kbd> or <kbd>likho</kbd>, then a space, and you get
+      <span lang="pa">ਲਿਖੋ</span>. Names work too: <kbd>mera naam</kbd> becomes <span lang="pa">ਮੇਰਾ ਨਾਮ</span>.
+      Use the arrow keys to pick another spelling.</p>
+
+    <div id="keyboard" hidden>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-letters" aria-selected="true" aria-controls="letters">Letters</button>
+        <button role="tab" id="tab-words" aria-selected="false" aria-controls="words" tabindex="-1">Sapp words</button>
+      </div>
+      <div id="letters" role="tabpanel" aria-labelledby="tab-letters"></div>
+      <div id="words" role="tabpanel" aria-labelledby="tab-words" hidden></div>
+      <div id="actions" class="keys"></div>
+    </div>
+  </section>
+
+  <section class="result" aria-label="Output">
+    <h2><span lang="pa">ਨਤੀਜਾ</span> Output</h2>
+    <div id="output" role="log" tabindex="0" aria-label="Output"></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<noscript>This page needs JavaScript to run Sapp.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

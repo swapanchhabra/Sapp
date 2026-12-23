@@ -1,0 +1,266 @@
+@font-face {
+  font-family: "Sapp Gurmukhi";
+  font-weight: 400;
+  src: url(fonts/NotoSansGurmukhi-Regular.woff2) format("woff2");
+  unicode-range: U+0964-0965, U+0A00-0A7F, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Sapp Gurmukhi";
+  font-weight: 700;
+  src: url(fonts/NotoSansGurmukhi-Bold.woff2) format("woff2");
+  unicode-range: U+0964-0965, U+0A00-0A7F, U+200C-200D, U+25CC;
+}
+
+:root {
+  color-scheme: light;
+  --mustard: #f0b429;
+  --mustard-light: #f9d987;
+  --ink: #1b1a2e;
+  --ink-soft: #4a3608;
+  --paper: #fffdf7;
+  --line: #d79c14;
+  --error: #a4262c;
+  --sans: "Sapp Gurmukhi", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Sapp Gurmukhi", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--mustard);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 28px 12px;
+}
+h1 { margin: 0; font-size: 56px; line-height: 1.3; }
+header p { margin: 0; font-weight: 600; line-height: 1.35; }
+.extra { display: block; }
+nav { margin-left: auto; display: flex; gap: 20px; }
+nav a { color: inherit; font-weight: 600; text-underline-offset: 4px; padding: 8px 0; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 28px 40px;
+}
+.write { position: relative; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+button, select {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 15px/1 var(--sans);
+  cursor: pointer;
+}
+button, select, #suggestions li { -webkit-tap-highlight-color: transparent; }
+button.primary { background: var(--ink); color: var(--paper); min-width: 128px; }
+select { max-width: 190px; }
+
+.editor {
+  height: 420px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #f6f1e4;
+}
+.editor:focus-within { outline: 3px solid var(--paper); outline-offset: 0; }
+.page { position: relative; min-height: 100%; }
+#paint, #code {
+  margin: 0;
+  padding: 18px 20px 18px 56px;
+  border: 0;
+  font: 18px/30px var(--mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+#paint { counter-reset: line; }
+#paint > div { counter-increment: line; position: relative; min-height: 30px; }
+#paint > div::before {
+  content: counter(line);
+  position: absolute;
+  left: -48px;
+  width: 30px;
+  text-align: right;
+  font-size: 13px;
+  color: #8a88a8;
+}
+#code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--mustard);
+}
+#code::selection { background: #8cc8ff55; color: transparent; }
+.k { color: var(--mustard); }
+.t { color: #8fd9a8; }
+.n { color: #ff9d7a; }
+.b { color: #8cc8ff; }
+.c { color: #a3a1bd; }
+.pending { text-decoration: underline 2px var(--mustard); text-underline-offset: 5px; }
+
+#suggestions {
+  position: absolute;
+  z-index: 5;
+  min-width: 210px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 6px 28px #0007;
+}
+#suggestions li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 18px;
+  cursor: pointer;
+}
+#suggestions li[aria-selected="true"] { background: var(--mustard-light); }
+#suggestions small { margin-left: auto; font: 13px var(--mono); color: #5b5870; }
+
+.typing { justify-content: space-between; margin: 12px 0 4px; }
+.switch { display: flex; align-items: center; gap: 10px; min-height: 42px; font-weight: 600; cursor: pointer; }
+.switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+#typing-help { margin: 0 0 14px; color: var(--ink-soft); max-width: 66ch; }
+kbd { padding: 1px 6px; border-radius: 4px; background: var(--mustard-light); font: 0.92em var(--mono); color: var(--ink); }
+
+#keyboard { padding: 12px; border-radius: 12px; background: var(--ink); }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tabs button { min-height: 36px; border: 0; color: #d9d6ea; }
+.tabs button[aria-selected="true"] { background: var(--mustard); color: var(--ink); }
+#keyboard :focus-visible { outline-color: var(--paper); }
+.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; margin-bottom: 10px; }
+.keys:last-child { margin-bottom: 0; }
+.keys button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: #34325a;
+  color: #f6f1e4;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  touch-action: manipulation;
+}
+.keys button:active { background: var(--mustard); color: var(--ink); }
+.keys small { font: 12px/1.2 var(--mono); color: #c3c0dc; }
+.keys button:active small { color: inherit; }
+#letters, #words { max-height: 420px; overflow-y: auto; }
+#actions { grid-template-columns: 3fr 2fr 2fr; margin: 10px 0 0; }
+#actions button { min-height: 46px; font-size: 15px; }
+#words .keys { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+#words .keys button { font-size: 17px; }
+
+.result { position: sticky; top: 16px; }
+h2 { display: flex; align-items: center; gap: 8px; min-height: 42px; margin: 0 0 12px; font-size: 17px; line-height: 1.3; }
+#output {
+  min-height: 420px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--paper);
+  font: 17px/28px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#output .err { color: var(--error); }
+#output .in { font-weight: 700; }
+#output .note { margin: 12px 0 0; font: 16px/1.5 var(--sans); color: #55526b; white-space: normal; }
+#output .english { padding: 10px 14px; border-radius: 8px; background: #fbe9e4; color: #6d1a1f; }
+#output form { display: inline-flex; gap: 8px; max-width: 100%; vertical-align: middle; }
+#output input {
+  width: 190px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#toast.on { opacity: 1; }
+/* Touch screens would keep the hover colour after a tap. */
+@media (hover: hover) {
+  button:hover, select:hover { background: var(--mustard-light); }
+  button.primary:hover, .tabs button:hover { background: #34325a; }
+  .tabs button[aria-selected="true"]:hover { background: var(--mustard); }
+  .keys button:hover { background: #4a4780; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+@media (max-width: 860px) {
+  header { gap: 14px; padding: 8px 16px; }
+  .extra { display: none; }
+  h1 { font-size: 42px; }
+  header p { font-size: 14px; }
+  nav { gap: 16px; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 16px 32px; }
+  .editor { height: 320px; }
+  #paint, #code { padding-left: 42px; padding-right: 12px; }
+  #paint > div::before { left: -40px; width: 28px; }
+  .result { position: static; }
+  #output { min-height: 170px; max-height: none; }
+  .bar { gap: 7px; }
+  .bar button, .bar select { padding: 0 8px; }
+  .bar button.primary { min-width: 88px; }
+  select { max-width: 106px; }
+  #keyboard { padding: 8px; }
+  #letters, #words { max-height: 288px; }
+  .keys { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; margin-bottom: 8px; }
+  .keys button { min-height: 48px; font-size: 19px; }
+}

@@ -23,6 +23,8 @@ exclude:
   - target
   - scripts
   - editors/vscode/node_modules
+  - playground/build.sh
+  - playground/test.mjs
   - Cargo.toml
   - Cargo.lock
   - clippy.toml

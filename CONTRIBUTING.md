@@ -31,8 +31,8 @@ All four must pass; CI runs them on Linux, macOS and Windows.
   `.ast`. The runner finds new files by itself and runs programs on both engines.
 - **Never write a Gurmukhi keyword in Rust code.** Names come from
   [`keywords.toml`](keywords.toml).
-- **After editing `keywords.toml`,** regenerate the files built from it with
-  `SAPP_BLESS=1 cargo test -p sapp_syntax -p sapp_eval`, and review the diff.
+- **After editing `keywords.toml` or a message,** regenerate the files built from it with
+  `SAPP_BLESS=1 cargo test -p sapp_syntax -p sapp_eval -p sapp_diag`, and review the diff.
 - **Messages to users are in Punjabi** and live in the catalogue in
   `crates/sapp_diag`, each with a stable code.
 - **Record design choices** the spec doesn't cover in
@@ -44,4 +44,5 @@ useful commands:
 ```bash
 scripts/bench.sh                                      # benchmarks (docs/benchmarks.md)
 cargo +nightly fuzz run parser -- -max_total_time=60  # fuzzing
+playground/build.sh && node --test playground/test.mjs  # playground
 ```

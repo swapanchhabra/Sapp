@@ -39,6 +39,7 @@ pub mod dump;
 pub mod format;
 pub mod grammar;
 pub mod parser;
+pub mod playground;
 
 pub use dump::dump_module;
 pub use parser::parse;

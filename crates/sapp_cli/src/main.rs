@@ -18,6 +18,11 @@ const STACK_SIZE: usize = 256 * 1024 * 1024;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // WebAssembly (the playground) has no threads; its stack size is set by the
+    // linker in playground/build.sh.
+    if cfg!(target_arch = "wasm32") {
+        return ExitCode::from(commands::dispatch(&args));
+    }
     let worker = std::thread::Builder::new()
         .stack_size(STACK_SIZE)
         .spawn(move || commands::dispatch(&args));

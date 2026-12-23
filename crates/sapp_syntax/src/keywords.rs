@@ -125,3 +125,41 @@ pub enum MethodOwner {
     /// A file object returned by `ਖੋਲ੍ਹੋ`.
     File,
 }
+
+/// Which table of `keywords.toml` a [`Word`] comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum WordKind {
+    /// A keyword, active or reserved.
+    Keyword,
+    /// A built-in function.
+    Builtin,
+    /// A built-in type.
+    Type,
+    /// A special method such as the constructor.
+    SpecialMethod,
+    /// A standard-library module.
+    Module,
+    /// A built-in exception class.
+    Exception,
+    /// A keyword argument of a built-in function.
+    Parameter,
+    /// A method of a built-in type.
+    Method,
+    /// A member of a standard-library module.
+    ModuleMember,
+}
+
+/// One entry of `keywords.toml`, for tools that need the romanized spelling.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Word {
+    /// The table it comes from.
+    pub kind: WordKind,
+    /// `id` of the function, type or module it belongs to, or empty.
+    pub owner: &'static str,
+    /// The `id`; for exceptions, the Python name.
+    pub id: &'static str,
+    /// Canonical spelling (NFC).
+    pub canonical: &'static str,
+    /// Romanized spelling; empty for exceptions.
+    pub roman: &'static str,
+}

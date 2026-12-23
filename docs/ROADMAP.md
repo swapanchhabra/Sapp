@@ -16,7 +16,7 @@ Each EP ends with build, tests, clippy and fmt passing, and a commit.
 | 7 | 2 | Classes, exceptions + tracebacks (§7.2), built-ins (§6), `docs/builtins.md`, REPL | **Roadmap phase 2 complete**: §5–6 conformance passes, examples run | ✅ done |
 | 8 | 3 | Bytecode compiler + VM + mark-and-sweep GC; differential runner (eval vs VM); benchmarks | **Roadmap phase 3 complete** | ✅ done |
 | 9 | 4 | Modules and `SAPP_PATH`, standard library (`ਗਣਿਤ`, files, time), `ਖੋਲ੍ਹੋ`, `ਨਾਲ` semantics | **Roadmap phase 4 complete** | ✅ done |
-| 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | 🟡 partly: formatter, LSP, VS Code extension, release workflow, guide done; docs site ready but needs Pages enabled; playground and publishing need decisions |
+| 10 | 5–6 | Formatter, language server, VS Code extension; installers, WebAssembly playground, docs site, v0.1.0 | **v0.1.0 released** | 🟡 partly: formatter, LSP, VS Code extension, release workflow, guide, playground done; docs site and playground go live when Pages is enabled; publishing needs a decision |
 
 EPs 9 and 10 are large and will likely be split again when we get there.
 Open questions in SPEC §9 and 🔎 REVIEW items are raised with the maintainer
@@ -24,10 +24,7 @@ at the start of the EP that first depends on them.
 
 ## Open questions for the maintainer
 
-- **WebAssembly playground** — possible without `wasm-bindgen` or `unsafe`: `sapp_cli` compiles to
-  `wasm32-wasip1` and runs once `main` skips the worker thread on that target. Needs a page and a small
-  WASI shim in JavaScript.
-- **Docs site** — `.github/workflows/pages.yml` publishes it once Pages is enabled in the repository
+- **Docs site and playground** — `.github/workflows/pages.yml` publishes both once Pages is enabled in the repository
   settings (Source: GitHub Actions).
 - **Publishing** — pushing a `v0.1.0` tag creates a draft GitHub release; the VS Code extension is not published.
 

@@ -1,7 +1,7 @@
 name: Pages
 
-# Publishes the documentation (README, SPEC, docs/, CHANGELOG) to GitHub
-# Pages whenever the default branch changes. Does nothing until Pages is
+# Publishes the documentation (README, SPEC, docs/, CHANGELOG) and the
+# playground (under /playground/) to GitHub Pages whenever the default branch changes. Does nothing until Pages is
 # enabled once: Settings → Pages → Source: GitHub Actions.
 on:
   push:
@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Jekyll copies the playground folder, with the files built here, as is.
+      - run: playground/build.sh
       - uses: actions/configure-pages@v5
       - uses: actions/jekyll-build-pages@v1
         with:

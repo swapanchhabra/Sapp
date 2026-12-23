@@ -7,3 +7,5 @@
 /editors/vscode/node_modules
 /editors/vscode/*.vsix
 /_site
+/playground/sapp.wasm
+/playground/examples/

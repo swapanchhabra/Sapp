@@ -62,6 +62,7 @@ sapp/
 │   └── runner/                # conformance test runner
 ├── fuzz/                      # cargo-fuzz targets
 ├── examples/                  # sample programs
+├── playground/                # web page that runs Sapp as WebAssembly (words.js is generated)
 └── docs/
     ├── DECISIONS.md           # design decisions log (ADR style, short)
     ├── errors.md              # generated: codes + Punjabi + English gloss
@@ -80,6 +81,7 @@ cargo run -p sapp_cli -- tokens examples/ਨਮਸਤੇ.sapp   # print tokens
 cargo run -p sapp_cli -- ast    examples/ਨਮਸਤੇ.sapp   # print AST
 cargo run -p sapp_cli -- run    examples/ਨਮਸਤੇ.sapp   # phase 2+
 cargo +nightly fuzz run lexer -- -max_total_time=60
+playground/build.sh && node --test playground/test.mjs         # WebAssembly playground
 ```
 
 Before saying a task is done: build, all tests, clippy and fmt must pass.
@@ -107,7 +109,7 @@ Before saying a task is done: build, all tests, clippy and fmt must pass.
 | 3 ✅ | Bytecode compiler + VM + mark-and-sweep GC | full conformance passes on both engines; benchmarks recorded |
 | 4 ✅ | Modules, standard library (`ਗਣਿਤ`, files, time), `ਨਾਲ` | |
 | 5 ✅ | Formatter, language server, VS Code extension | |
-| 6 🟡 | Installers, WebAssembly playground, docs site, v0.1.0 release | release workflow + guide done; playground, site, publishing pending |
+| 6 🟡 | Installers, WebAssembly playground, docs site, v0.1.0 release | release workflow, guide, playground done; site needs Pages enabled; publishing pending |
 
 The work is executed in ten smaller **execution phases** (EP1–EP10), tracked in
 `docs/ROADMAP.md`. Update its status column when an EP is done.
