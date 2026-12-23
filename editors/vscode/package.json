@@ -5,6 +5,11 @@
   "version": "0.1.0",
   "publisher": "sapp-lang",
   "license": "(MIT OR Apache-2.0)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/swapanchhabra/sapp.git",
+    "directory": "editors/vscode"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },

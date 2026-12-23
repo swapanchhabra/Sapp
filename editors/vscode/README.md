@@ -12,7 +12,7 @@ Syntax highlighting, error diagnostics, formatting and hover help for
    ```bash
    cd editors/vscode
    npm install
-   npx @vscode/vsce package
+   npx @vscode/vsce package --skip-license
    code --install-extension sapp-0.1.0.vsix
    ```
 
